@@ -8,7 +8,7 @@ import { mkdirSync } from "fs";
 import { access, constants as FsConstants, rename, writeFile } from "fs/promises";
 import { join } from "path";
 
-import { VENCORD_FILES_DIR } from "main/vencordFilesDir";
+import { USING_BUNDLED_VENCORD, VENCORD_FILES_DIR } from "main/vencordFilesDir";
 
 import { USER_AGENT } from "../constants";
 import { downloadFile, fetchie } from "./http";
@@ -46,6 +46,7 @@ export async function githubGet(endpoint: string) {
 }
 
 export async function downloadVencordFiles() {
+    if (USING_BUNDLED_VENCORD) return;
     const release = await githubGet("/repos/Vendicated/Vencord/releases/latest");
 
     const { assets }: ReleaseData = await release.json();

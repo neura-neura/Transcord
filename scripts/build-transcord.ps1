@@ -34,6 +34,8 @@ if (!(Test-Path -LiteralPath (Join-Path $ollama "ollama.exe"))) {
 }
 if (!(Test-Path -LiteralPath (Join-Path $ollama "lib/ollama/ggml.dll"))) { throw "Ollama CPU runtime is incomplete." }
 
+& (Join-Path $PSScriptRoot "build-transcord-vencord.ps1")
+
 npx.cmd --yes pnpm@12.16.1 install --frozen-lockfile
 if ($LASTEXITCODE -ne 0) { throw "Could not install dependencies." }
 node node_modules/tsx/dist/cli.mjs scripts/build/build.mts

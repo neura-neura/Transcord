@@ -13,7 +13,7 @@ Transcord combines [Vesktop](https://github.com/Vencord/Vesktop) and its [Vencor
 ## Install and try it
 
 1. Download the **Windows x64 installer** from [Releases](https://github.com/neura-neura/Transcord/releases/latest). This build is unsigned.
-2. Open the app and sign in to Discord. The first launch downloads Vencord. Hex and the CPU build of Ollama ship with the installer; you don't need their desktop apps.
+2. Open the app and sign in to Discord. Vencord, Hex, and the CPU build of Ollama ship with the installer; you don't need their desktop apps.
 3. In **User Settings → Dictation and translation**, choose the source language, recognition model, and pause before sending. Translation is optional. Use **Model library** to check what's available or download a model.
 4. Open the conversation you want and press **Ctrl + Shift + F9**. You can then minimize the app or switch to another window. Press the same shortcut to stop or restart dictation.
 
@@ -26,6 +26,8 @@ The shortcut only starts in an open conversation you can write in. If there isn'
 - **Floating window:** See who will receive the message, whether the app is listening, translating, or sending, and an optional preview of messages from that chat. New words fade in, filled blocks clear in place, and the mouse wheel lets you reread earlier blocks. A character counter appears near Discord's limit. Oversized messages are held instead of sent or split.
 - **Model library:** Filter Hex models by supported language and download status. Download, test, or delete models managed by the app. Existing models detected from Hex or Ollama can be used in place. Test an Ollama translation from the library without sending anything to Discord.
 - **Advanced Hex settings:** Browse and edit the settings exposed by Hex on Windows. Settings that apply to the standalone Hex client don't change the Discord workflow. The app keeps its own profile separate from Vesktop, Hex, and Ollama.
+
+The bundled Vencord build includes a patch for **Translate**. Enable the plugin and open its options next to the message box to turn on **Automatically translate incoming messages**. The switch starts off. When enabled, the selected Translate provider receives the text of new messages from other people in the open chat. The translation appears under the original message.
 
 Discord [prohibits automating ordinary user accounts outside its bot API](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots). This project sends dictated messages using the signed-in Discord client.
 
@@ -70,6 +72,6 @@ cd Transcord
 powershell -ExecutionPolicy Bypass -File scripts/build-transcord.ps1
 ```
 
-The script checks the official engine downloads and builds the installer in `dist/transcord`. Model weights and installers are not tracked in Git. See [the implementation notes](TRANSCORD.md) for more detail about storage and the Windows integration.
+The script checks the official engine downloads and builds the installer in `dist/transcord`. The build also applies the [Translate patch](vendor/vencord/translate.patch) to a pinned Vencord revision. Model weights and installers are not tracked in Git. See [the implementation notes](TRANSCORD.md) for more detail about storage and the Windows integration.
 
 Transcord retains Vesktop's [GPL-3.0-or-later license](LICENSE). Bundled engine licenses and notices are under [vendor](vendor).

@@ -8,3 +8,4 @@ node_modules
 /vendor/hex/hex.exe.download
 /vendor/ollama/ollama.exe
 /vendor/ollama/lib/
+/vendor/vencord/runtime/

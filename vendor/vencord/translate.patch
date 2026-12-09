@@ -1,0 +1,287 @@
+diff --git a/src/plugins/translate/TranslateModal.tsx b/src/plugins/translate/TranslateModal.tsx
+index d0136df..ddf1c08 100644
+--- a/src/plugins/translate/TranslateModal.tsx
++++ b/src/plugins/translate/TranslateModal.tsx
+@@ -74,6 +74,19 @@ function AutoTranslateToggle() {
+ }
+ 
+ 
++function IncomingTranslateToggle() {
++    const { autoTranslateReceived } = settings.use(["autoTranslateReceived"]);
++    return (
++        <FormSwitch
++            title="Automatically translate incoming messages"
++            description="Sends the text of new messages in the open chat to your selected translation provider."
++            value={autoTranslateReceived}
++            onChange={value => settings.store.autoTranslateReceived = value}
++            hideBorder
++        />
++    );
++}
++
+ function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
+     return (
+         <Modal
+@@ -91,6 +104,7 @@ function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
+             <Divider className={Margins.bottom16} />
+ 
+             <AutoTranslateToggle />
++            <IncomingTranslateToggle />
+         </Modal>
+     );
+ }
+diff --git a/src/plugins/translate/TranslationAccessory.tsx b/src/plugins/translate/TranslationAccessory.tsx
+index fa2e347..2256175 100644
+--- a/src/plugins/translate/TranslationAccessory.tsx
++++ b/src/plugins/translate/TranslationAccessory.tsx
+@@ -19,7 +19,7 @@
+ import { Message } from "@vencord/discord-types";
+ import { Parser, useEffect, useState } from "@webpack/common";
+ 
+-import { TranslateIcon } from "./TranslateIcon";
++import { useIncomingTranslation } from "./incoming";import { TranslateIcon } from "./TranslateIcon";
+ import { cl, TranslationValue } from "./utils";
+ 
+ interface TranslationSetter {
+@@ -49,7 +49,9 @@ function Dismiss({ onDismiss }: { onDismiss: () => void; }) {
+ }
+ 
+ export function TranslationAccessory({ message }: { message: Message; }) {
+-    const [translation, setTranslation] = useState<TranslationValue>();
++    const automatic = useIncomingTranslation(message.id, message.content);
++    const [manual, setTranslation] = useState<TranslationValue | null>();
++    const translation = manual === undefined ? automatic : manual;
+ 
+     useEffect(() => {
+         // Ignore MessageLinkEmbeds messages
+@@ -71,7 +73,7 @@ export function TranslationAccessory({ message }: { message: Message; }) {
+             <TranslateIcon width={16} height={16} className={cl("accessory-icon")} />
+             {Parser.parse(translation.text)}
+             <br />
+-            (translated from {translation.sourceLanguage} - <Dismiss onDismiss={() => setTranslation(undefined)} />)
++            (translated from {translation.sourceLanguage} - <Dismiss onDismiss={() => setTranslation(null)} />)
+         </span>
+     );
+ }
+diff --git a/src/plugins/translate/composerFallback.ts b/src/plugins/translate/composerFallback.ts
+new file mode 100644
+index 0000000..0458058
+--- /dev/null
++++ b/src/plugins/translate/composerFallback.ts
+@@ -0,0 +1,54 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++
++import { Settings, SettingsStore } from "@api/Settings";
++
++import { openTranslateModal } from "./TranslateModal";
++
++const label = "Open Translate Modal";
++const selector = '[data-slate-editor="true"][role="textbox"][contenteditable="true"]';
++const settingPath = "uiElements.chatBarButtons.Translate.enabled";
++let observer: MutationObserver | undefined;
++let frame = 0;
++let button: HTMLButtonElement | undefined;
++
++function updateButton() {
++    frame = 0;
++    const editor = location.pathname.startsWith("/channels/") && document.querySelector(selector);
++    const form = editor && editor.closest("form");
++    if (!form || form.querySelector(`[aria-label="${label}"]`) ||
++        Settings.uiElements.chatBarButtons.Translate?.enabled === false) {
++        button?.remove();
++        return;
++    }
++    if (!button) {
++        button = document.createElement("button");
++        button.type = "button";
++        button.className = "vc-trans-composer-fallback";
++        button.textContent = "Translate";
++        button.title = label;
++        button.setAttribute("aria-haspopup", "dialog");
++        button.addEventListener("click", openTranslateModal);
++    }
++    if (button.parentElement !== form) form.append(button);
++}
++
++function scheduleUpdate() {
++    if (!frame) frame = requestAnimationFrame(updateButton);
++}
++
++export function startComposerFallback() {
++    observer = new MutationObserver(scheduleUpdate);
++    observer.observe(document, { childList: true, subtree: true });
++    SettingsStore.addChangeListener(settingPath, scheduleUpdate);
++    scheduleUpdate();
++}
++
++export function stopComposerFallback() {
++    observer?.disconnect();
++    observer = undefined;
++    SettingsStore.removeChangeListener(settingPath, scheduleUpdate);
++    cancelAnimationFrame(frame);
++    frame = 0;
++    button?.remove();
++    button = undefined;
++}
+diff --git a/src/plugins/translate/incoming.ts b/src/plugins/translate/incoming.ts
+new file mode 100644
+index 0000000..553c8f8
+--- /dev/null
++++ b/src/plugins/translate/incoming.ts
+@@ -0,0 +1,66 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++
++import { Message } from "@vencord/discord-types";
++import { RelationshipStore, SelectedChannelStore, UserStore, useEffect, useState } from "@webpack/common";
++
++import { settings } from "./settings";
++import { translate, TranslationValue } from "./utils";
++
++const results = new Map<string, { content: string; translation: TranslationValue; }>();
++const seen = new Set<string>();
++const listeners = new Map<string, Set<() => void>>();
++let pending = 0;
++let queue = Promise.resolve();
++let generation = 0;
++
++export function clearIncomingTranslations() {
++    generation++;
++    seen.clear();
++    results.clear();
++    for (const group of listeners.values()) for (const notify of group) notify();
++}
++
++export function translateIncoming(message: Message) {
++    const account = UserStore?.getCurrentUser()?.id;
++    const { id, channel_id, content, author } = message;
++    const run = generation;
++    const canTranslate = () =>
++        run === generation && settings.store.autoTranslateReceived &&
++        location.pathname.startsWith("/channels/") &&
++        SelectedChannelStore?.getChannelId() === channel_id && UserStore?.getCurrentUser()?.id === account;
++
++    if (!account || !canTranslate() || !content?.trim() || !author?.id || author.id === account ||
++        RelationshipStore?.isBlocked?.(author.id) || seen.has(id) || pending >= 24) return;
++
++    seen.add(id);
++    if (seen.size > 512) seen.delete(seen.values().next().value!);
++    pending++;
++    queue = queue.then(async () => {
++        if (!canTranslate()) return;
++        const translation = await translate("received", content, true);
++        if (!canTranslate() || !translation.text?.trim() || translation.text.trim() === content.trim()) return;
++        results.set(id, { content, translation });
++        if (results.size > 256) results.delete(results.keys().next().value!);
++        for (const notify of listeners.get(id) ?? []) notify();
++    }).catch(() => {}).finally(() => pending--);
++}
++
++export function useIncomingTranslation(id: string, content: string) {
++    const { autoTranslateReceived } = settings.use(["autoTranslateReceived"]);
++    const [, redraw] = useState(0);
++    useEffect(() => {
++        if (!autoTranslateReceived) return;
++        const group = listeners.get(id) ?? new Set();
++        const notify = () => redraw(value => value + 1);
++        group.add(notify);
++        listeners.set(id, group);
++        notify();
++        return () => {
++            group.delete(notify);
++            if (!group.size) listeners.delete(id);
++        };
++    }, [id, autoTranslateReceived]);
++
++    const result = results.get(id);
++    return autoTranslateReceived && result?.content === content ? result.translation : undefined;
++}
+diff --git a/src/plugins/translate/index.tsx b/src/plugins/translate/index.tsx
+index a0fc8da..9091c0c 100644
+--- a/src/plugins/translate/index.tsx
++++ b/src/plugins/translate/index.tsx
+@@ -24,6 +24,8 @@ import definePlugin from "@utils/types";
+ import { Message } from "@vencord/discord-types";
+ import { Menu } from "@webpack/common";
+ 
++import { startComposerFallback, stopComposerFallback } from "./composerFallback";
++import { clearIncomingTranslations, translateIncoming } from "./incoming";
+ import { settings } from "./settings";
+ import { setShouldShowTranslateEnabledTooltip, TranslateChatBarIcon, TranslateIcon } from "./TranslateIcon";
+ import { handleTranslate, TranslationAccessory } from "./TranslationAccessory";
+@@ -68,6 +70,16 @@ export default definePlugin({
+     tags: ["Chat", "Utility"],
+     authors: [Devs.Ven, Devs.AshtonMemer, Devs.koish1],
+     settings,
++    start: startComposerFallback,
++    stop() {
++        stopComposerFallback();
++        clearIncomingTranslations();
++    },
++    flux: {
++        MESSAGE_CREATE({ message }) {
++            if (message) translateIncoming(message);
++        }
++    },
+     contextMenus: {
+         "message": messageCtxPatch
+     },
+diff --git a/src/plugins/translate/settings.tsx b/src/plugins/translate/settings.tsx
+index 5c65c8d..1611727 100644
+--- a/src/plugins/translate/settings.tsx
++++ b/src/plugins/translate/settings.tsx
+@@ -75,6 +75,11 @@ export const settings = definePluginSettings({
+         description: "Automatically translate your messages before sending. You can also Shift+click or right-click the translate button to toggle this",
+         default: false
+     },
++    autoTranslateReceived: {
++        type: OptionType.BOOLEAN,
++        description: "Translate new messages from other people in the open chat",
++        default: false
++    },
+     showAutoTranslateTooltip: {
+         type: OptionType.BOOLEAN,
+         description: "Show a tooltip on the chat bar button when a message is auto-translated",
+diff --git a/src/plugins/translate/styles.css b/src/plugins/translate/styles.css
+index 341b735..851eeca 100644
+--- a/src/plugins/translate/styles.css
++++ b/src/plugins/translate/styles.css
+@@ -28,3 +28,17 @@
+ .vc-trans-chat-button {
+     scale: 1.085;
+ }
++
++.vc-trans-composer-fallback {
++    display: block;
++    margin: 0 0 5px auto;
++    padding: 4px 9px;
++    border-radius: 6px;
++    color: var(--interactive-text-default, var(--interactive-normal));
++    background: var(--background-modifier-hover);
++    cursor: pointer;
++}
++
++.vc-trans-composer-fallback:hover {
++    color: var(--interactive-text-hover, var(--interactive-hover));
++}
+diff --git a/src/plugins/translate/utils.ts b/src/plugins/translate/utils.ts
+index eb68274..86f445d 100644
+--- a/src/plugins/translate/utils.ts
++++ b/src/plugins/translate/utils.ts
+@@ -66,7 +66,7 @@ export const getLanguages = () => {
+     }
+ };
+ 
+-export async function translate(kind: "received" | "sent", text: string): Promise<TranslationValue> {
++export async function translate(kind: "received" | "sent", text: string, quiet = false): Promise<TranslationValue> {
+     const translate = IS_WEB ? googleTranslate : (() => {
+         switch (settings.store.service) {
+             case "google":
+@@ -89,7 +89,7 @@ export async function translate(kind: "received" | "sent", text: string): Promis
+             ? e
+             : "Something went wrong. If this issue persists, please check the console or ask for help in the support server.";
+ 
+-        showToast({ text: userMessage, variant: "critical" });
++        if (!quiet) showToast({ text: userMessage, variant: "critical" });
+ 
+         throw e instanceof Error
+             ? e

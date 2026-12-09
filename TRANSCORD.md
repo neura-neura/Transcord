@@ -4,7 +4,7 @@ Transcord combina [Vesktop](https://github.com/Vencord/Vesktop), sus plugins de 
 
 ## Primer uso
 
-1. Instala Transcord, ábrelo e inicia sesión en Discord. El primer arranque descarga Vencord.
+1. Instala Transcord, ábrelo e inicia sesión en Discord. El instalador incluye una versión de Vencord con el complemento Translate modificado.
 2. En **Ajustes de usuario → Biblioteca de modelos**, puedes descargar, probar o eliminar modelos propios. Los modelos detectados en Hex u Ollama están listos para seleccionar y se usan en su ubicación original, sin duplicar sus archivos.
 3. En **Dictado y traducción**, elige los modelos, los idiomas (incluido chino mandarín), la pausa y el atajo. Guarda los cambios. La traducción viene apagada por defecto.
 4. Deja abierto el chat y pulsa el atajo global (por defecto, **Ctrl + Mayús + F9**) para iniciar o detener el dictado, incluso desde otra aplicación. Después de toda la pausa configurada, el mensaje se termina de transcribir y se envía; con traducción, se muestra una vista previa junto al borrador y se envía el resultado completo. Cambiar de chat, detener el micrófono o suspender el equipo cancela el envío pendiente.
