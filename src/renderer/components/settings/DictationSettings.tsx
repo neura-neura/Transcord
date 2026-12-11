@@ -285,6 +285,19 @@ export default function DictationSettings() {
             </div>
 
             <fieldset disabled={saving}>
+                <legend>{ui("Micrófono")}</legend>
+                <label className="transcord-check">
+                    <input
+                        type="checkbox"
+                        checked={options.followCallMute === true}
+                        onChange={event => change({ followCallMute: event.currentTarget.checked })}
+                    />
+                    {ui("Pausar el dictado al silenciarme en una llamada")}
+                </label>
+                <p>{ui("El dictado usa el dispositivo de entrada seleccionado en Voz y vídeo de Discord.")}</p>
+            </fieldset>
+
+            <fieldset disabled={saving}>
                 <legend>{ui("Envío y atajo")}</legend>
                 <label>
                     {ui("Pausa antes de enviar")}

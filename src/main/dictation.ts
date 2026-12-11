@@ -96,7 +96,10 @@ async function prepare(signal: AbortSignal, { source, hexModel }: DictationPrefe
         update({ ...status, detail: "Descargando " + model.name + " (" + model.size + ")…" });
     const helper = await openHexEngine(hexExe(), signal, hexEnv());
     try {
-        await helper.prepare(model.id, AbortSignal.any([signal, AbortSignal.timeout(40 * 60_000)]), source);
+        const timeout = model.installed || model.detected ? 120_000 : 40 * 60_000;
+        await helper.prepare(model.id, AbortSignal.any([signal, AbortSignal.timeout(timeout)]), source, detail => {
+            if (!signal.aborted && status.phase === "starting") update({ ...status, detail });
+        });
         signal.throwIfAborted();
         engine = helper;
         selectedModel = model.id;
@@ -124,6 +127,7 @@ function update(next: DictationStatus) {
             target: next.target,
             text: "",
             motion: activeOptions?.hudMotion !== false,
+            detail: next.detail ?? "",
             incoming: { author: "", text: "" }
         });
     refreshDictationHud(hasTarget && Boolean(activeOptions?.floatingHud));
@@ -295,7 +299,7 @@ handle(IpcDictation.Translate, async (event, text: string) => {
             partial => {
                 if (!controller.signal.aborted && !event.sender.isDestroyed())
                     event.sender.send(IpcDictation.TranslationProgress, partial);
-                if (!controller.signal.aborted && activeOptions?.floatingHud)
+                if (!controller.signal.aborted && status.phase === "transcribing" && activeOptions?.floatingHud)
                     setDictationHud({
                         phase: "translating",
                         text: partial,
@@ -389,6 +393,7 @@ handle(IpcDictation.SavePreferences, async (event, next: DictationPreferences) =
         accelerator,
         floatingHud,
         hudMotion: next.hudMotion !== false,
+        followCallMute: next.followCallMute === true,
         hudIncoming
     };
     update(status);
@@ -446,6 +451,29 @@ handle(IpcDictation.ModelCancel, event => {
     checkSettingsSender(event);
     maintenance?.abort();
 });
+handle(IpcDictation.ChatTranslationModels, async event => {
+    checkSettingsSender(event);
+    const [installed, detected] = await Promise.all([
+        listOllamaModels().catch(() => []),
+        detectedOllamaModels()
+    ]);
+    return [...new Set([...installed, ...detected])].sort();
+});
+
+let chatTranslationBusy = false;
+handle(IpcDictation.TranslateChat, async (event, text: string, target: DictationLanguage, model: string) => {
+    checkSettingsSender(event);
+    if (chatTranslationBusy || typeof text !== "string" || !text.trim() || text.length > MAX_TRANSCRIPT_LENGTH ||
+        typeof target !== "string" || !Object.hasOwn(LANGUAGES, target) || typeof model !== "string" || model.length > 180)
+        throw new Error("Local chat translation unavailable.");
+    chatTranslationBusy = true;
+    try {
+        return await translateLocal(text, target, AbortSignal.timeout(90_000), () => {}, model || preferences().ollamaModel);
+    } finally {
+        chatTranslationBusy = false;
+    }
+});
+
 handle(IpcDictation.ModelAction, async (event, data: ModelOperation) => {
     checkSettingsSender(event);
     if ((status.phase !== "idle" && status.phase !== "error") || maintenance)
@@ -506,7 +534,9 @@ handle(IpcDictation.HudUpdate, (event, data: HudUpdate) => {
     if (!activeOptions?.floatingHud || status.phase === "idle" || status.phase === "error" || !data) return;
     setDictationHud({
         phase: data.phase && hudPhases.has(data.phase) ? data.phase : undefined,
+        detail: typeof data.detail === "string" ? data.detail.slice(0, 160) : undefined,
         locale: typeof data.locale === "string" ? data.locale.slice(0, 20) : undefined,
+        theme: data.theme === "light" || data.theme === "dark" ? data.theme : undefined,
         target: status.target,
         text: typeof data.text === "string" ? data.text.slice(-MAX_TRANSCRIPT_LENGTH) : undefined,
         used: typeof data.text === "string" ? discordText(data.text).length : undefined,
@@ -524,7 +554,7 @@ handle(IpcDictation.HudUpdate, (event, data: HudUpdate) => {
 handle(IpcDictation.SpeechPreview, async (event, wav: Uint8Array) => {
     checkSettingsSender(event);
     if (
-        !activeOptions?.floatingHud ||
+        !activeOptions ||
         !engine ||
         !selectedModel ||
         job ||

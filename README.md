@@ -27,7 +27,12 @@ The shortcut only starts in an open conversation you can write in. If there isn'
 - **Model library:** Filter Hex models by supported language and download status. Download, test, or delete models managed by the app. Existing models detected from Hex or Ollama can be used in place. Test an Ollama translation from the library without sending anything to Discord.
 - **Advanced Hex settings:** Browse and edit the settings exposed by Hex on Windows. Settings that apply to the standalone Hex client don't change the Discord workflow. The app keeps its own profile separate from Vesktop, Hex, and Ollama.
 
-The bundled Vencord build includes a patch for **Translate**. Enable the plugin and open its options next to the message box to turn on **Automatically translate incoming messages**. The switch starts off. When enabled, the selected Translate provider receives the text of new messages from other people in the open chat. The translation appears under the original message.
+## Optional plugins
+
+Open **User Settings → Vencord → Plugins → Repositorio de plugins** and import the [Transcord plugin repository](https://github.com/neura-neura/transcord-plugins). After Transcord restarts, enable or configure the plugins from the list.
+
+- **TaskbarPresence** can show your voice status on the Windows taskbar and blink the tray icon beside the clock for new message notifications. Each option has its own toggle.
+- The **Translate** fork adds local Ollama support and optional automatic incoming translation. Open Translate next to the message box to enable **Automatically translate incoming messages**. The selected provider processes eligible new messages from other people in the open chat. Translations appear below the original messages. The installer includes official Vencord Translate, and importing the repository loads the fork under the same entry.
 
 Discord [prohibits automating ordinary user accounts outside its bot API](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots). This project sends dictated messages using the signed-in Discord client.
 
@@ -72,6 +77,6 @@ cd Transcord
 powershell -ExecutionPolicy Bypass -File scripts/build-transcord.ps1
 ```
 
-The script checks the official engine downloads and builds the installer in `dist/transcord`. The build also applies the [Translate patch](vendor/vencord/translate.patch) to a pinned Vencord revision. Model weights and installers are not tracked in Git. See [the implementation notes](TRANSCORD.md) for more detail about storage and the Windows integration.
+The script checks the official engine downloads and builds the installer in `dist/transcord` with a pinned Vencord revision. Model weights and installers are stored outside Git. See [the implementation notes](TRANSCORD.md) for storage, plugin builds, and the Windows integration.
 
 Transcord retains Vesktop's [GPL-3.0-or-later license](LICENSE). Bundled engine licenses and notices are under [vendor](vendor).

@@ -18,6 +18,10 @@ type Option = ParseArgsOptionDescriptor & {
 };
 
 const options = {
+    "no-plugin-repository": {
+        type: "boolean",
+        description: "Start with the bundled plugins for this session"
+    },
     "start-minimized": {
         default: false,
         type: "boolean",

@@ -1,0 +1,41 @@
+diff --git a/src/utils/types.ts b/src/utils/types.ts
+--- a/src/utils/types.ts
++++ b/src/utils/types.ts
+@@ -113,4 +113,8 @@
+ export interface PluginAuthor {
+     name: string;
+     id: BigInt;
++    github?: {
++        profile: string;
++        avatar: string;
++    };
+ }
+diff --git a/src/components/settings/tabs/plugins/PluginModal.tsx b/src/components/settings/tabs/plugins/PluginModal.tsx
+--- a/src/components/settings/tabs/plugins/PluginModal.tsx
++++ b/src/components/settings/tabs/plugins/PluginModal.tsx
+@@ -215,6 +215,14 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transitionState }: PluginModalProps) {
+                                 showDefaultAvatarsForNullUsers
+                                 renderMoreUsers={renderMoreUsers}
+-                                renderUser={(user: User) => (
++                                renderUser={(user: User) => {
++                                    const github = plugin.authors.find(author => author.name === user.username)?.github;
++                                    if (github) return (
++                                        <a className={AvatarStyles.clickableAvatar} href={github.profile} target="_blank" rel="noreferrer">
++                                            <img className={AvatarStyles.avatar} src={github.avatar} alt={user.username} title={user.username} />
++                                        </a>
++                                    );
++
++                                    return (
+                                     <Clickable
+                                         className={AvatarStyles.clickableAvatar}
+                                         onClick={() => openContributorModal(user)}
+@@ -226,7 +234,8 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transitionState }: PluginModalProps) {
+                                             title={user.username}
+                                         />
+                                     </Clickable>
+-                                )}
++                                    );
++                                }}
+                             />
+                         </ErrorBoundary>
+                     </div>

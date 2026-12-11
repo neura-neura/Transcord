@@ -1,10 +1,28 @@
 .transcord-settings {
+    --transcord-control-surface: var(--input-background-default, var(--background-secondary, Canvas));
+    --transcord-border: var(--border-normal, var(--border-subtle, GrayText));
+    --transcord-text: var(--text-default, var(--text-normal, CanvasText));
+    --transcord-muted: var(--text-muted, var(--text-secondary, CanvasText));
+    --transcord-focus: var(--focus-primary, Highlight);
+    --transcord-positive: var(--text-feedback-positive, var(--text-positive, var(--transcord-text)));
+    --transcord-warning: var(--text-feedback-warning, var(--text-warning, var(--transcord-text)));
+    --transcord-positive-surface: var(--background-feedback-mod-positive, var(--transcord-control-surface));
+    --transcord-warning-surface: var(--background-feedback-mod-warning, var(--transcord-control-surface));
+    color-scheme: light dark;
     display: grid;
     gap: 20px;
     max-width: 720px;
-    color: var(--text-normal, #e4e5e8);
+    color: var(--transcord-text);
     font-size: 14px;
     line-height: 1.45;
+}
+.theme-dark .transcord-settings,
+.theme-darker .transcord-settings,
+.theme-midnight .transcord-settings {
+    color-scheme: dark;
+}
+.theme-light .transcord-settings {
+    color-scheme: light;
 }
 .transcord-settings fieldset {
     display: grid;
@@ -12,7 +30,7 @@
     min-inline-size: 0;
     margin: 0;
     padding: 12px 16px 16px;
-    border: 1px solid var(--border-subtle, #494a50);
+    border: 1px solid var(--transcord-border);
     border-radius: 8px;
 }
 .transcord-settings legend {
@@ -28,27 +46,36 @@
 }
 .transcord-settings p {
     margin: 0;
-    color: var(--text-secondary, var(--text-normal, #d5d6da));
+    color: var(--transcord-muted);
 }
 .transcord-settings select,
 .transcord-settings button {
     min-height: 38px;
     max-width: 100%;
     padding: 6px 10px;
-    border: 1px solid var(--border-subtle, #494a50);
+    border: 1px solid var(--transcord-border);
     border-radius: 6px;
-    color: var(--text-normal, #e4e5e8);
-    background: var(--background-secondary, #303136);
+    color: var(--transcord-text);
+    background: var(--transcord-control-surface);
     font: inherit;
 }
 .transcord-settings select:focus-visible,
 .transcord-settings button:focus-visible {
-    outline: 2px solid var(--focus-primary, #81a9ff);
+    outline: 2px solid var(--transcord-focus);
     outline-offset: 2px;
 }
 .transcord-settings button {
     justify-self: start;
     cursor: pointer;
+    background: var(--control-secondary-background-default, var(--transcord-control-surface));
+    border-color: var(--control-secondary-border-default, var(--transcord-border));
+    color: var(--control-secondary-text-default, var(--transcord-text));
+}
+.transcord-settings button:hover:enabled {
+    background: var(
+        --control-secondary-background-hover,
+        var(--background-modifier-hover, var(--transcord-control-surface))
+    );
 }
 .transcord-settings button:disabled {
     opacity: 0.65;
@@ -66,10 +93,13 @@
     gap: 12px;
 }
 .transcord-settings .transcord-save {
-    background: #286757;
-    border-color: #73baa6;
-    color: #fff;
+    background: var(--control-primary-background-default, ButtonFace);
+    border-color: var(--control-primary-border-default, var(--transcord-border));
+    color: var(--control-primary-text-default, ButtonText);
     font-weight: 650;
+}
+.transcord-settings .transcord-save:hover:enabled {
+    background: var(--control-primary-background-hover, var(--control-primary-background-default, ButtonFace));
 }
 
 .transcord-settings input,
@@ -78,29 +108,29 @@
     box-sizing: border-box;
     min-height: 38px;
     padding: 8px 10px;
-    border: 1px solid var(--border-subtle, #494a50);
+    border: 1px solid var(--transcord-border);
     border-radius: 6px;
-    background: var(--background-secondary, #303136);
-    color: var(--text-normal, #e4e5e8);
+    background: var(--transcord-control-surface);
+    color: var(--transcord-text);
     font: inherit;
 }
 .transcord-settings input:focus-visible,
 .transcord-settings textarea:focus-visible {
-    outline: 2px solid var(--focus-primary, #81a9ff);
+    outline: 2px solid var(--transcord-focus);
     outline-offset: 2px;
 }
 .transcord-model-row {
     display: grid;
     gap: 6px;
     padding: 8px 0;
-    border-bottom: 1px solid var(--border-subtle, #494a50);
+    border-bottom: 1px solid var(--transcord-border);
     overflow-wrap: anywhere;
 }
 .transcord-model-output {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     padding: 12px;
-    border-inline-start: 3px solid #73baa6;
+    border-inline-start: 3px solid var(--transcord-positive);
 }
 
 .transcord-model-filters {
@@ -127,12 +157,12 @@
     align-items: baseline;
     gap: 8px;
     margin: 0;
-    color: var(--text-normal, #e4e5e8);
+    color: var(--transcord-text);
     font-size: 15px;
     font-weight: 650;
 }
 .transcord-model-group h3 span {
-    color: var(--text-secondary, #bfc1c8);
+    color: var(--transcord-muted);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
 }
@@ -145,7 +175,7 @@
 }
 .transcord-model-group .transcord-model-row {
     padding: 10px 12px;
-    border: 1px solid var(--border-subtle, #494a50);
+    border: 1px solid var(--transcord-border);
     border-radius: 7px;
 }
 .transcord-model-heading {
@@ -160,21 +190,22 @@
 .transcord-model-badge {
     padding: 2px 8px;
     border-radius: 999px;
-    background: #3f4148;
-    color: #f0f1f3;
+    background: var(--transcord-control-surface);
+    color: var(--transcord-text);
     font-size: 12px;
     font-weight: 650;
 }
-.transcord-model-badge-ready {
-    background: #23493f;
-    color: #b8f2de;
+.transcord-model-badge-ready,
+.transcord-installed-summary li {
+    background: var(--transcord-positive-surface);
+    color: var(--transcord-positive);
 }
 .transcord-model-badge-detected {
-    background: #493b23;
-    color: #ffdf9a;
+    background: var(--transcord-warning-surface);
+    color: var(--transcord-warning);
 }
 .transcord-settings .transcord-model-warning {
-    border-inline-start: 3px solid #c48e31;
+    border-inline-start: 3px solid var(--transcord-warning);
     padding-inline-start: 10px;
 }
 .transcord-model-languages {
@@ -192,8 +223,6 @@
 .transcord-installed-summary li {
     border-radius: 5px;
     padding: 3px 8px;
-    background: #23493f;
-    color: #b8f2de;
 }
 .transcord-model-tools summary {
     padding: 10px 0;
@@ -201,7 +230,7 @@
     font-weight: 600;
 }
 .transcord-model-tools summary:focus-visible {
-    outline: 2px solid var(--focus-primary, #81a9ff);
+    outline: 2px solid var(--transcord-focus);
     outline-offset: 2px;
 }
 
@@ -213,12 +242,12 @@
 .transcord-settings .transcord-check input {
     width: 17px;
     min-height: 17px;
-    accent-color: #62c9a7;
+    accent-color: var(--control-primary-background-default, Highlight);
     flex: none;
 }
 .transcord-model-location {
     display: block;
-    color: var(--text-secondary, #bfc1c8);
+    color: var(--transcord-muted);
     font-size: 12px;
     line-height: 1.4;
     overflow-wrap: anywhere;

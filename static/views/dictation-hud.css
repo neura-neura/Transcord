@@ -1,8 +1,14 @@
 :root {
-    color-scheme: dark;
+    color-scheme: light dark;
     font-family: "Segoe UI", system-ui, sans-serif;
-    color: #f0f1f7;
+    color: light-dark(#24252e, #f0f1f7);
     font-size: 14px;
+}
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
 }
 * {
     box-sizing: border-box;
@@ -11,28 +17,28 @@
     display: none !important;
 }
 body {
-    --accent: #98a5ff;
+    --accent: light-dark(#414ec3, #98a5ff);
     height: 100vh;
     margin: 0;
     background: transparent;
 }
 body[data-phase="listening"],
 body[data-phase="sent"] {
-    --accent: #69dfae;
+    --accent: light-dark(#136443, #69dfae);
 }
 body[data-phase="speech"] {
-    --accent: #88dbff;
+    --accent: light-dark(#095a80, #88dbff);
 }
 body[data-phase="translating"] {
-    --accent: #c1abff;
+    --accent: light-dark(#5735a7, #c1abff);
 }
 body[data-phase="transcribing"],
 body[data-phase="sending"] {
-    --accent: #f7d290;
+    --accent: light-dark(#7c4b07, #f7d290);
 }
 body[data-phase="error"],
 body[data-phase="over-limit"] {
-    --accent: #ff9a9d;
+    --accent: light-dark(#9a283a, #ff9a9d);
 }
 main {
     display: flex;
@@ -44,8 +50,8 @@ main {
 }
 .console,
 .conversation {
-    background: #24252e;
-    border: 1px solid #444656;
+    background: light-dark(#fbfbfe, #24252e);
+    border: 1px solid light-dark(#c3c5d4, #444656);
     border-radius: 16px;
     box-shadow: 0 7px 15px #08091095;
     min-width: 0;
@@ -75,7 +81,6 @@ header {
     white-space: nowrap;
 }
 .identity small {
-    color: #f0f1f7;
     font-size: 13px;
     font-weight: 600;
 }
@@ -91,9 +96,9 @@ header {
     flex: 0 0 40px;
     height: 40px;
     color: var(--accent);
-    border: 1px solid color-mix(in srgb, var(--accent) 65%, #313342);
+    border: 1px solid color-mix(in srgb, var(--accent) 65%, light-dark(#dbdceb, #313342));
     border-radius: 50%;
-    background: color-mix(in srgb, var(--accent) 19%, #292b3a);
+    background: color-mix(in srgb, var(--accent) 19%, light-dark(#f7f7fc, #292b3a));
 }
 .orb svg {
     width: 21px;
@@ -127,10 +132,10 @@ body:is([data-phase="speech"], [data-phase="translating"], [data-phase="transcri
 }
 button {
     -webkit-app-region: no-drag;
-    border: 1px solid #525468;
+    border: 1px solid light-dark(#afb1c2, #525468);
     border-radius: 8px;
-    background: #323442;
-    color: #f3f3fa;
+    background: light-dark(#eeeff7, #323442);
+    color: inherit;
     padding: 6px 8px;
     min-height: 32px;
     cursor: pointer;
@@ -143,13 +148,13 @@ button:focus-visible {
     outline-offset: 2px;
 }
 button:hover {
-    background: #42445a;
+    background: light-dark(#e2e4f2, #42445a);
 }
 .transcript {
     position: relative;
     height: 83px;
     overflow: hidden;
-    background: #191a22;
+    background: light-dark(#eff0f6, #191a22);
     border-radius: 9px;
     padding: 6px 9px;
     margin: 8px 0 0;
@@ -165,7 +170,7 @@ button:hover {
     display: flex;
     gap: 7px;
     font-size: 11px;
-    color: #bac1fb;
+    color: light-dark(#3f4b9b, #bac1fb);
 }
 .conversation-header b {
     overflow: hidden;
@@ -195,8 +200,8 @@ button:hover {
     text-align: end;
     font-size: 11px;
     font-variant-numeric: tabular-nums;
-    color: #f7d290;
+    color: light-dark(#7c4b07, #f7d290);
 }
 .message-budget[data-over="true"] {
-    color: #ff9a9d;
+    color: light-dark(#9a283a, #ff9a9d);
 }

@@ -6,10 +6,10 @@
     width: min(420px, calc(100vw - 32px));
     box-sizing: border-box;
     padding: 8px 12px;
-    border: 1px solid #536562;
+    border: 1px solid var(--border-normal, var(--border-subtle, GrayText));
     border-radius: 8px;
-    background: #142321;
-    color: #effbf6;
+    background: var(--background-base-lowest, var(--background-primary, Canvas));
+    color: var(--text-default, var(--text-normal, CanvasText));
     font:
         500 14px/1.45 "Segoe UI",
         sans-serif;
@@ -40,14 +40,14 @@
     flex: none;
     min-height: 32px;
     padding: 0 10px;
-    border: 1px solid #829d92;
+    border: 1px solid var(--control-secondary-border-default, var(--border-normal, GrayText));
     border-radius: 5px;
-    color: #effbf6;
-    background: #2b4840;
+    color: var(--control-secondary-text-default, ButtonText);
+    background: var(--control-secondary-background-default, ButtonFace);
     cursor: pointer;
 }
 .transcord-dictation button:focus-visible {
-    outline: 2px solid #abf0d1;
+    outline: 2px solid var(--focus-primary, Highlight);
     outline-offset: 2px;
 }
 .transcord-dictation p {

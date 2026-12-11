@@ -1,0 +1,12 @@
+diff --git a/src/main/csp/index.ts b/src/main/csp/index.ts
+index 25ee2c5..7734863 100644
+--- a/src/main/csp/index.ts
++++ b/src/main/csp/index.ts
+@@ -112,6 +112,7 @@ const patchCsp = (headers: PolicyMap) => {
+             csp[directive].push(...values);
+         };
+
++        pushDirective("script-src", "vesktop://static/transcord-capture.js");
+         pushDirective("style-src", "'unsafe-inline'");
+         // we could make unsafe-inline safe by using strict-dynamic with a random nonce on our Vencord loader script https://content-security-policy.com/strict-dynamic/
+         // HOWEVER, at the time of writing (24 Jan 2025), Discord is INSANE and also uses unsafe-inline

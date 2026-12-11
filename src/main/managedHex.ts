@@ -15,7 +15,12 @@ export const engineResources = () => (app.isPackaged ? process.resourcesPath : j
 export const hexExe = () => join(engineResources(), "hex", "hex.exe");
 const profile = () => join(DATA_DIR, "Hex");
 export const hexModelsFolder = () => join(profile(), "models");
-const original = () => join(app.getPath("appData"), "hex");
+const externalModelFolders = () =>
+    [...new Set([
+        process.env.HEX_APPLICATION_SUPPORT_DIR && join(process.env.HEX_APPLICATION_SUPPORT_DIR, "models"),
+        process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "hex", "models"),
+        join(app.getPath("appData"), "hex", "models")
+    ].filter((folder): folder is string => Boolean(folder)))].filter(folder => folder !== hexModelsFolder());
 export const hexEnv = () => ({ ...process.env, HEX_APPLICATION_SUPPORT_DIR: profile() });
 
 const catalog: Record<string, string> = {
@@ -35,6 +40,14 @@ const catalog: Record<string, string> = {
     gigaam_v3: "gigaam-v3-e2e-rnnt-Q8_0.gguf"
 };
 
+async function findExternalModel(id: string, bytes: number) {
+    for (const folder of externalModelFolders()) {
+        const path = join(folder, catalog[id]);
+        const file = await stat(path).catch(() => undefined);
+        if (file?.isFile() && file.size === bytes) return path;
+    }
+}
+
 export async function hexList(signal = AbortSignal.timeout(15_000)): Promise<HexModel[]> {
     await ensureModelFolder("Hex", hexModelsFolder());
     const helper = await openHexEngine(hexExe(), signal, hexEnv());
@@ -45,28 +58,27 @@ export async function hexList(signal = AbortSignal.timeout(15_000)): Promise<Hex
         helper.close();
     }
     return Promise.all(
-        models.map(async model => ({
-            ...model,
-            selected: false,
-            size: Math.round(model.downloadBytes / 1e6) + " MB",
-            owned: await stat(join(profile(), "models", catalog[model.id])).then(
-                s => s.isFile(),
-                () => false
-            ),
-            location: join(original(), "models", catalog[model.id]),
-            detected: await stat(join(original(), "models", catalog[model.id])).then(
-                s => s.isFile() && s.size === model.downloadBytes,
-                () => false
-            )
-        }))
+        models.map(async model => {
+            const location = await findExternalModel(model.id, model.downloadBytes);
+            return {
+                ...model,
+                selected: false,
+                size: Math.round(model.downloadBytes / 1e6) + " MB",
+                owned: await stat(join(hexModelsFolder(), catalog[model.id])).then(
+                    s => s.isFile(),
+                    () => false
+                ),
+                location,
+                detected: Boolean(location)
+            };
+        })
     );
 }
 
 export async function referenceDetectedHex(model: HexModel) {
     if (model.owned || !model.detected || !Object.hasOwn(catalog, model.id)) return;
-    const path = join(original(), "models", catalog[model.id]);
-    const current = await stat(path).catch(() => undefined);
-    if (!current?.isFile() || current.size !== model.downloadBytes) {
+    const path = await findExternalModel(model.id, model.downloadBytes ?? 0);
+    if (!path) {
         throw new Error("El modelo detectado ya no está disponible en Hex.");
     }
     const folder = join(hexModelsFolder(), "found");

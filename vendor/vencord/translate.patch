@@ -1,19 +1,72 @@
 diff --git a/src/plugins/translate/TranslateModal.tsx b/src/plugins/translate/TranslateModal.tsx
-index d0136df..ddf1c08 100644
+index d0136df..66c3c44 100644
 --- a/src/plugins/translate/TranslateModal.tsx
 +++ b/src/plugins/translate/TranslateModal.tsx
-@@ -74,6 +74,19 @@ function AutoTranslateToggle() {
+@@ -23,13 +23,16 @@ import { Margins } from "@components/margins";
+ import { RenderModalProps } from "@vencord/discord-types";
+ import { Modal, openModal, SearchableSelect, useMemo } from "@webpack/common";
+
++import { OllamaModelSelect } from "./ollama";
+ import { settings } from "./settings";
+ import { getLanguages } from "./utils";
+
+ const LanguageSettingKeys = ["receivedInput", "receivedOutput", "sentInput", "sentOutput"] as const;
+
+ function LanguageSelect({ settingsKey, includeAuto }: { settingsKey: typeof LanguageSettingKeys[number]; includeAuto: boolean; }) {
+-    const currentValue = settings.use([settingsKey])[settingsKey];
++    const values = settings.use([settingsKey, "service"]);
++    const currentValue = values[settingsKey];
++    const isOllama = values.service === "ollama";
+
+     const options = useMemo(
+         () => {
+@@ -38,9 +41,11 @@ function LanguageSelect({ settingsKey, includeAuto }: { settingsKey: typeof Lang
+                 options.shift();
+
+             return options;
+-        }, []
++        }, [values.service, includeAuto]
+     );
+
++    if (isOllama && settingsKey.endsWith("Input")) return null;
++
+     return (
+         <section className={Margins.bottom16}>
+             <Heading className={Margins.bottom8}>
+@@ -64,7 +69,7 @@ function AutoTranslateToggle() {
+
+     return (
+         <FormSwitch
+-            title="Auto Translate"
++            title="Translate my messages before sending"
+             description={settings.def.autoTranslate.description}
+             value={value}
+             onChange={v => settings.store.autoTranslate = v}
+@@ -74,12 +79,39 @@ function AutoTranslateToggle() {
  }
- 
- 
+
+
 +function IncomingTranslateToggle() {
 +    const { autoTranslateReceived } = settings.use(["autoTranslateReceived"]);
 +    return (
 +        <FormSwitch
 +            title="Automatically translate incoming messages"
-+            description="Sends the text of new messages in the open chat to your selected translation provider."
++            description="Uses the selected provider to translate new messages from other people in the open chat."
 +            value={autoTranslateReceived}
 +            onChange={value => settings.store.autoTranslateReceived = value}
++            hideBorder
++        />
++    );
++}
++
++function OwnTranslateToggle() {
++    const { autoTranslateOwn } = settings.use(["autoTranslateOwn"]);
++    return (
++        <FormSwitch
++            title="Show translations of my sent messages"
++            description="Shows a translation below your message using the incoming target language. Recipients see what you sent."
++            value={autoTranslateOwn}
++            onChange={value => settings.store.autoTranslateOwn = value}
 +            hideBorder
 +        />
 +    );
@@ -22,44 +75,55 @@ index d0136df..ddf1c08 100644
  function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
      return (
          <Modal
-@@ -91,6 +104,7 @@ function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
+             {...rootProps}
+             title="Translate"
+         >
++            <OllamaModelSelect />
+             {LanguageSettingKeys.map(s => (
+                 <LanguageSelect
+                     key={s}
+@@ -91,6 +123,8 @@ function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
              <Divider className={Margins.bottom16} />
- 
+
              <AutoTranslateToggle />
 +            <IncomingTranslateToggle />
++            <OwnTranslateToggle />
          </Modal>
      );
  }
 diff --git a/src/plugins/translate/TranslationAccessory.tsx b/src/plugins/translate/TranslationAccessory.tsx
-index fa2e347..2256175 100644
+index fa2e347..718fe0d 100644
 --- a/src/plugins/translate/TranslationAccessory.tsx
 +++ b/src/plugins/translate/TranslationAccessory.tsx
 @@ -19,7 +19,7 @@
  import { Message } from "@vencord/discord-types";
  import { Parser, useEffect, useState } from "@webpack/common";
- 
+
 -import { TranslateIcon } from "./TranslateIcon";
 +import { useIncomingTranslation } from "./incoming";import { TranslateIcon } from "./TranslateIcon";
  import { cl, TranslationValue } from "./utils";
- 
+
  interface TranslationSetter {
 @@ -49,7 +49,9 @@ function Dismiss({ onDismiss }: { onDismiss: () => void; }) {
  }
- 
+
  export function TranslationAccessory({ message }: { message: Message; }) {
 -    const [translation, setTranslation] = useState<TranslationValue>();
-+    const automatic = useIncomingTranslation(message.id, message.content);
++    const automatic = useIncomingTranslation(message.id, message.content, message.author?.id ?? "");
 +    const [manual, setTranslation] = useState<TranslationValue | null>();
 +    const translation = manual === undefined ? automatic : manual;
- 
+
      useEffect(() => {
          // Ignore MessageLinkEmbeds messages
-@@ -71,7 +73,7 @@ export function TranslationAccessory({ message }: { message: Message; }) {
+@@ -69,9 +71,9 @@ export function TranslationAccessory({ message }: { message: Message; }) {
+     return (
+         <span className={cl("accessory")}>
              <TranslateIcon width={16} height={16} className={cl("accessory-icon")} />
-             {Parser.parse(translation.text)}
+-            {Parser.parse(translation.text)}
++            {translation.local ? translation.text : Parser.parse(translation.text)}
              <br />
 -            (translated from {translation.sourceLanguage} - <Dismiss onDismiss={() => setTranslation(undefined)} />)
-+            (translated from {translation.sourceLanguage} - <Dismiss onDismiss={() => setTranslation(null)} />)
++            ({translation.local ? "translated locally" : "translated from " + translation.sourceLanguage} - <Dismiss onDismiss={() => setTranslation(null)} />)
          </span>
      );
  }
@@ -125,10 +189,10 @@ index 0000000..0458058
 +}
 diff --git a/src/plugins/translate/incoming.ts b/src/plugins/translate/incoming.ts
 new file mode 100644
-index 0000000..553c8f8
+index 0000000..19d3ddc
 --- /dev/null
 +++ b/src/plugins/translate/incoming.ts
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,69 @@
 +/* SPDX-License-Identifier: GPL-3.0-or-later */
 +
 +import { Message } from "@vencord/discord-types";
@@ -154,13 +218,15 @@ index 0000000..553c8f8
 +export function translateIncoming(message: Message) {
 +    const account = UserStore?.getCurrentUser()?.id;
 +    const { id, channel_id, content, author } = message;
++    const own = author?.id === account;
++    const setting = own ? "autoTranslateOwn" : "autoTranslateReceived";
 +    const run = generation;
 +    const canTranslate = () =>
-+        run === generation && settings.store.autoTranslateReceived &&
++        run === generation && settings.store[setting] &&
 +        location.pathname.startsWith("/channels/") &&
 +        SelectedChannelStore?.getChannelId() === channel_id && UserStore?.getCurrentUser()?.id === account;
 +
-+    if (!account || !canTranslate() || !content?.trim() || !author?.id || author.id === account ||
++    if (!account || !canTranslate() || !content?.trim() || !author?.id ||
 +        RelationshipStore?.isBlocked?.(author.id) || seen.has(id) || pending >= 24) return;
 +
 +    seen.add(id);
@@ -176,11 +242,12 @@ index 0000000..553c8f8
 +    }).catch(() => {}).finally(() => pending--);
 +}
 +
-+export function useIncomingTranslation(id: string, content: string) {
-+    const { autoTranslateReceived } = settings.use(["autoTranslateReceived"]);
++export function useIncomingTranslation(id: string, content: string, author: string) {
++    const { autoTranslateReceived, autoTranslateOwn } = settings.use(["autoTranslateReceived", "autoTranslateOwn"]);
++    const enabled = author === UserStore?.getCurrentUser()?.id ? autoTranslateOwn : autoTranslateReceived;
 +    const [, redraw] = useState(0);
 +    useEffect(() => {
-+        if (!autoTranslateReceived) return;
++        if (!enabled) return;
 +        const group = listeners.get(id) ?? new Set();
 +        const notify = () => redraw(value => value + 1);
 +        group.add(notify);
@@ -190,27 +257,32 @@ index 0000000..553c8f8
 +            group.delete(notify);
 +            if (!group.size) listeners.delete(id);
 +        };
-+    }, [id, autoTranslateReceived]);
++    }, [id, enabled]);
 +
 +    const result = results.get(id);
-+    return autoTranslateReceived && result?.content === content ? result.translation : undefined;
++    return enabled && result?.content === content ? result.translation : undefined;
 +}
 diff --git a/src/plugins/translate/index.tsx b/src/plugins/translate/index.tsx
 index a0fc8da..9091c0c 100644
 --- a/src/plugins/translate/index.tsx
 +++ b/src/plugins/translate/index.tsx
-@@ -24,6 +24,8 @@ import definePlugin from "@utils/types";
+@@ -24,6 +24,9 @@ import definePlugin from "@utils/types";
  import { Message } from "@vencord/discord-types";
  import { Menu } from "@webpack/common";
- 
+
++import { neuraAuthor } from "../../userplugins/_assets/neuraAuthor";
 +import { startComposerFallback, stopComposerFallback } from "./composerFallback";
 +import { clearIncomingTranslations, translateIncoming } from "./incoming";
  import { settings } from "./settings";
  import { setShouldShowTranslateEnabledTooltip, TranslateChatBarIcon, TranslateIcon } from "./TranslateIcon";
  import { handleTranslate, TranslationAccessory } from "./TranslationAccessory";
-@@ -68,6 +70,16 @@ export default definePlugin({
+@@ -66,8 +69,18 @@ export default definePlugin({
+     name: "Translate",
+-    description: "Translate messages with Google Translate, DeepL or Kagi.",
++    description: "Transcord fork by @neura-neura. Adds automatic incoming translation and local Ollama support to Translate.",
      tags: ["Chat", "Utility"],
-     authors: [Devs.Ven, Devs.AshtonMemer, Devs.koish1],
+-    authors: [Devs.Ven, Devs.AshtonMemer, Devs.koish1],
++    authors: [neuraAuthor, Devs.Ven, Devs.AshtonMemer, Devs.koish1],
      settings,
 +    start: startComposerFallback,
 +    stop() {
@@ -225,11 +297,113 @@ index a0fc8da..9091c0c 100644
      contextMenus: {
          "message": messageCtxPatch
      },
+diff --git a/src/plugins/translate/ollama.tsx b/src/plugins/translate/ollama.tsx
+new file mode 100644
+index 0000000..beea490
+--- /dev/null
++++ b/src/plugins/translate/ollama.tsx
+@@ -0,0 +1,78 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later */
++
++import { SearchableSelect, useEffect, useState } from "@webpack/common";
++
++import { settings } from "./settings";
++
++interface OllamaBridge {
++    chatTranslationModels(): Promise<string[]>;
++    translateChat(text: string, target: string, model: string): Promise<string>;
++}
++
++function bridge(): OllamaBridge | undefined {
++    const api = typeof VesktopNative !== "undefined" && VesktopNative.dictation;
++    if (api?.chatTranslationModels && api?.translateChat) return api;
++}
++
++export function ollamaAvailable() { return Boolean(bridge()); }
++export const ollamaLanguages = {
++    auto: "Auto detect",
++    es: "Spanish",
++    en: "English",
++    fr: "French",
++    pt: "Portuguese",
++    de: "German",
++    it: "Italian",
++    zh: "Chinese (Mandarin)"
++};
++
++export async function translateWithOllama(text: string, _source: string, target: string) {
++    const local = bridge();
++    if (!local) throw "Local Ollama is unavailable in this client.";
++    try {
++        return { text: await local.translateChat(text, target, settings.store.ollamaModel), sourceLanguage: "", local: true };
++    } catch {
++        throw "Ollama could not translate this message. Check the selected model in Transcord's Model Library.";
++    }
++}
++
++export function OllamaModelSelect() {
++    const { ollamaModel, service } = settings.use(["ollamaModel", "service"]);
++    const [models, setModels] = useState<string[]>();
++    const [error, setError] = useState(false);
++    useEffect(() => {
++        const local = bridge();
++        if (!local || service !== "ollama") return;
++        let active = true;
++        setModels(undefined);
++        setError(false);
++        local.chatTranslationModels().then(
++            models => { if (active) setModels(models); },
++            () => { if (active) setError(true); }
++        );
++        return () => { active = false; };
++    }, [service]);
++
++    if (service !== "ollama" || !ollamaAvailable()) return null;
++    const options = [
++        { value: "", label: "Use the Transcord dictation model" },
++        ...(models ?? []).map(value => ({ value, label: value }))
++    ];
++    if (ollamaModel && !options.some(option => option.value === ollamaModel))
++        options.push({ value: ollamaModel, label: ollamaModel + (models ? " (unavailable)" : "") });
++    return (
++        <section style={{ marginBottom: 16 }}>
++            <label>Ollama translation model</label>
++            <SearchableSelect
++                options={options}
++                value={ollamaModel ?? ""}
++                placeholder="Select an Ollama model"
++                maxVisibleItems={5}
++                closeOnSelect={true}
++                onChange={value => settings.store.ollamaModel = value}
++            />
++            {error && <p role="status">Could not load local models. Check Transcord's Model Library.</p>}
++            {models?.length === 0 && <p role="status">Download a model in Transcord's Model Library.</p>}
++        </section>
++    );
++}
 diff --git a/src/plugins/translate/settings.tsx b/src/plugins/translate/settings.tsx
-index 5c65c8d..1611727 100644
+index 5c65c8d..19b8206 100644
 --- a/src/plugins/translate/settings.tsx
 +++ b/src/plugins/translate/settings.tsx
-@@ -75,6 +75,11 @@ export const settings = definePluginSettings({
+@@ -20,6 +20,7 @@ import { definePluginSettings } from "@api/Settings";
+ import { Button } from "@components/Button";
+ import { OptionType } from "@utils/types";
+
++import { OllamaModelSelect, ollamaAvailable } from "./ollama";
+ import { openTranslateModal } from "./TranslateModal";
+
+ export const settings = definePluginSettings({
+@@ -55,7 +56,8 @@ export const settings = definePluginSettings({
+             { label: "Google Translate", value: "google", default: true },
+             { label: "DeepL Free — API key required", value: "deepl" },
+             { label: "DeepL Pro — API key required", value: "deepl-pro" },
+-            { label: "Kagi Translate — API key required", value: "kagi" }
++            { label: "Kagi Translate — API key required", value: "kagi" },
++            ...(ollamaAvailable() ? ([{ label: "Ollama (local)", value: "ollama" }] as const) : ([] as const))
+         ] as const,
+         onChange: resetLanguageDefaults
+     },
+@@ -75,6 +77,26 @@ export const settings = definePluginSettings({
          description: "Automatically translate your messages before sending. You can also Shift+click or right-click the translate button to toggle this",
          default: false
      },
@@ -238,9 +412,43 @@ index 5c65c8d..1611727 100644
 +        description: "Translate new messages from other people in the open chat",
 +        default: false
 +    },
++    autoTranslateOwn: {
++        type: OptionType.BOOLEAN,
++        description: "Show a translation under my own messages after sending",
++        default: false
++    },
++    ollamaModel: {
++        type: OptionType.STRING,
++        default: "",
++        description: "Local translation model",
++        hidden: true
++    },
++    ollamaModelPicker: {
++        type: OptionType.COMPONENT,
++        component: OllamaModelSelect
++    },
      showAutoTranslateTooltip: {
          type: OptionType.BOOLEAN,
          description: "Show a tooltip on the chat bar button when a message is auto-translated",
+@@ -89,6 +111,9 @@ export const settings = definePluginSettings({
+         )
+     }
+ }, {
++    ollamaModelPicker: {
++        hidden() { return this.store.service !== "ollama" || !ollamaAvailable(); }
++    },
+     deeplApiKey: {
+         hidden() { return this.store.service !== "deepl" && this.store.service !== "deepl-pro"; }
+     },
+@@ -100,7 +125,7 @@ export const settings = definePluginSettings({
+ }>();
+
+ export function resetLanguageDefaults() {
+-    if (IS_WEB || settings.store.service === "google" || settings.store.service === "kagi") {
++    if (IS_WEB || settings.store.service === "google" || settings.store.service === "kagi" || settings.store.service === "ollama") {
+         settings.store.receivedInput = "auto";
+         settings.store.receivedOutput = "en";
+         settings.store.sentInput = "auto";
 diff --git a/src/plugins/translate/styles.css b/src/plugins/translate/styles.css
 index 341b735..851eeca 100644
 --- a/src/plugins/translate/styles.css
@@ -264,24 +472,53 @@ index 341b735..851eeca 100644
 +    color: var(--interactive-text-hover, var(--interactive-hover));
 +}
 diff --git a/src/plugins/translate/utils.ts b/src/plugins/translate/utils.ts
-index eb68274..86f445d 100644
+index eb68274..dbf4134 100644
 --- a/src/plugins/translate/utils.ts
 +++ b/src/plugins/translate/utils.ts
-@@ -66,7 +66,7 @@ export const getLanguages = () => {
+@@ -22,6 +22,7 @@ import { PluginNative } from "@utils/types";
+ import { showToast } from "@webpack/common";
+
+ import { DeeplLanguages, deeplLanguageToGoogleLanguage, GoogleLanguages, KagiLanguages } from "./languages";
++import { ollamaAvailable, ollamaLanguages, translateWithOllama } from "./ollama";
+ import { resetLanguageDefaults, settings } from "./settings";
+
+ export const cl = classNameFactory("vc-trans-");
+@@ -50,6 +51,7 @@ interface KagiData {
+ export interface TranslationValue {
+     sourceLanguage: string;
+     text: string;
++    local?: boolean;
+ }
+
+ export const getLanguages = () => {
+@@ -57,6 +59,8 @@ export const getLanguages = () => {
+         return GoogleLanguages;
+     }
+     switch (settings.store.service) {
++        case "ollama":
++            return ollamaAvailable() ? ollamaLanguages : GoogleLanguages;
+         case "google":
+             return GoogleLanguages;
+         case "kagi":
+@@ -66,9 +70,11 @@ export const getLanguages = () => {
      }
  };
- 
+
 -export async function translate(kind: "received" | "sent", text: string): Promise<TranslationValue> {
 +export async function translate(kind: "received" | "sent", text: string, quiet = false): Promise<TranslationValue> {
      const translate = IS_WEB ? googleTranslate : (() => {
          switch (settings.store.service) {
++            case "ollama":
++                return translateWithOllama;
              case "google":
-@@ -89,7 +89,7 @@ export async function translate(kind: "received" | "sent", text: string): Promis
+                 return googleTranslate;
+             case "kagi":
+@@ -89,7 +95,7 @@ export async function translate(kind: "received" | "sent", text: string): Promis
              ? e
              : "Something went wrong. If this issue persists, please check the console or ask for help in the support server.";
- 
+
 -        showToast({ text: userMessage, variant: "critical" });
 +        if (!quiet) showToast({ text: userMessage, variant: "critical" });
- 
+
          throw e instanceof Error
              ? e

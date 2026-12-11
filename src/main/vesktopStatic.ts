@@ -19,7 +19,12 @@ export async function handleVesktopStaticProtocol(path: string) {
         return new Response(null, { status: 404 });
     }
 
-    return net.fetch(pathToFileURL(fullPath).href);
+    const response = await net.fetch(pathToFileURL(fullPath).href);
+    if (path !== "/transcord-capture.js") return response;
+    const headers = new Headers(response.headers);
+    headers.set("Access-Control-Allow-Origin", "*");
+    headers.set("Content-Type", "text/javascript");
+    return new Response(response.body, { status: response.status, headers });
 }
 
 export function loadView(browserWindow: BrowserWindow, view: string, params?: URLSearchParams) {

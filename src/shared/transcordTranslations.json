@@ -621,7 +621,14 @@
         "Mensaje demasiado largo": "Message too long",
         "Caracteres de más": "Characters over",
         "Caracteres restantes": "Characters left",
-        "Animar el texto y el desplazamiento": "Animate text and scrolling"
+        "Animar el texto y el desplazamiento": "Animate text and scrolling",
+        "Hex no reconoció la frase. Comprueba el idioma y el micrófono.": "Hex could not recognize the phrase. Check your language and microphone.",
+        "Sin señal del micrófono. Comprueba la entrada de Discord.": "No microphone signal. Check your Discord input.",
+        "Micrófono": "Microphone",
+        "Pausar el dictado al silenciarme en una llamada": "Pause dictation when I mute in a call",
+        "El dictado usa el dispositivo de entrada seleccionado en Voz y vídeo de Discord.": "Dictation uses the input device selected in Discord Voice & Video.",
+        "Dictado en pausa: micrófono silenciado en Discord.": "Dictation paused. Your Discord microphone is muted.",
+        "No se encontró el micrófono seleccionado en Discord.": "The microphone selected in Discord could not be found."
     },
     "fr": {
         "Dictado y traducción": "Dictée et traduction",

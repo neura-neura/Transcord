@@ -9,6 +9,7 @@ import {
     ChannelStore,
     FluxDispatcher,
     GuildStore,
+    MediaEngineStore,
     RelationshipStore,
     SelectedChannelStore,
     UserStore
@@ -29,6 +30,7 @@ import {
 import { createLiveTranscript } from "shared/liveTranscript";
 
 import { onIpcCommand } from "./ipcCommands";
+import { createMicrophoneCapture, openDiscordMicrophone } from "./microphoneCapture";
 import { currentLocale, ui } from "./transcordLocale";
 
 import "./dictation.css";
@@ -43,13 +45,19 @@ interface Capture {
     translationTarget?: DictationLanguage;
     translating?: boolean;
     floatingHud?: boolean;
+    followCallMute?: boolean;
+    callMuted?: boolean;
+    muteGeneration: number;
+    refreshCallMute?: () => void;
     previewJob?: Promise<void>;
     previewAt?: number;
     sentAt?: number;
     incoming?: (event: IncomingEvent) => void;
     stream?: MediaStream;
     context?: AudioContext;
-    processor?: ScriptProcessorNode;
+    disconnectMicrophone?: () => void;
+    microphoneWatchdog?: number;
+    microphoneWarning?: boolean;
     watcher?: number;
     queue: { wav?: Uint8Array; final: boolean }[];
     phraseParts: string[];
@@ -58,6 +66,7 @@ interface Capture {
     pendingText?: string;
     rejectedText?: string;
     lastSent?: string;
+    emptyTranscript?: boolean;
 }
 
 let capture: Capture | undefined;
@@ -78,6 +87,7 @@ function hud(session: Capture, update: HudUpdate) {
             .hud({
                 ...update,
                 locale: currentLocale(),
+                theme: document.documentElement.matches(".theme-light") ? "light" : "dark",
                 limit: discordMessageLimit(UserStore?.getCurrentUser()?.premiumType)
             })
             .catch(() => {});
@@ -111,7 +121,12 @@ function render(label: string, text: string, active: boolean, transcript?: strin
 
 function report(session: Capture, phase: DictationPhase, text: string, transcript?: string) {
     const changed = session.phase !== phase;
-    if (changed && phase === "speech") session.rejectedText = undefined;
+    if (changed && phase === "speech") {
+        session.rejectedText = undefined;
+        session.emptyTranscript = false;
+    }
+    if (phase === "listening" && session.emptyTranscript)
+        text = ui("Hex no reconoció la frase. Comprueba el idioma y el micrófono.");
     if ((changed || transcript) && !(phase === "listening" && session.rejectedText))
         render(session.label, text, true, transcript ?? (phase === "listening" ? session.lastSent : undefined));
     session.phase = phase;
@@ -123,6 +138,7 @@ function report(session: Capture, phase: DictationPhase, text: string, transcrip
     ) {
         hud(session, {
             phase,
+            detail: phase === "listening" && session.emptyTranscript ? text : "",
             text: transcript ?? (phase === "transcribing" ? undefined : ""),
             estimated: Boolean(session.translationTarget)
         });
@@ -146,7 +162,8 @@ function end(detail?: string, notifyMain = true) {
         }
         current.queue.length = 0;
         current.stream?.getTracks().forEach(track => track.stop());
-        current.processor?.disconnect();
+        clearInterval(current.microphoneWatchdog);
+        current.disconnectMicrophone?.();
         if (current.context) void current.context.close().catch(() => {});
     }
     if (detail) render("", detail, false, current?.pendingText);
@@ -192,7 +209,7 @@ function showTranslation(text: string) {
 }
 
 VesktopNative.dictation.onTranslationProgress(partial => {
-    if (capture?.translating && stillOpen(capture)) showTranslation(partial);
+    if (capture?.translating && !capture.callMuted && stillOpen(capture)) showTranslation(partial);
 });
 
 function stillOpen(session: Capture) {
@@ -211,12 +228,19 @@ async function drain(session: Capture) {
     try {
         while (capture === session && session.queue.length) {
             const part = session.queue.shift()!;
+            const generation = session.muteGeneration;
+            const paused = () => {
+                session.refreshCallMute?.();
+                return session.callMuted || generation !== session.muteGeneration;
+            };
             if (part.final) await report(session, "transcribing", ui("Transcribiendo…"));
             else await report(session, "speech", ui("Dictando…"));
             await session.previewJob;
             if (capture !== session) return;
+            if (paused()) continue;
             const fragment = part.wav ? await VesktopNative.dictation.hex(part.wav, !part.final) : "";
             if (capture !== session) return;
+            if (paused()) continue;
             if (!stillOpen(session)) return end(ui("Cambió el chat. Se detuvo el dictado."));
             if (fragment) session.phraseParts.push(fragment);
             let text = session.phraseParts.join(" ");
@@ -225,6 +249,7 @@ async function drain(session: Capture) {
                 continue;
             }
             session.phraseParts.length = 0;
+            session.emptyTranscript = !text;
             if (!text) continue;
             session.pendingText = text;
             if (!composer()) return end(ui("El chat ya no tiene un cuadro de mensaje disponible."));
@@ -235,11 +260,11 @@ async function drain(session: Capture) {
             if (session.translationTarget) {
                 session.translating = true;
                 hud(session, { phase: "translating", text, estimated: true });
-                render(session.label, ui("Traduciendo…"), true);
-                showTranslation(ui("Traduciendo…"));
+                showTranslation(text);
                 try {
                     text = await VesktopNative.dictation.translate(text);
                 } catch {
+                    if (capture === session && paused()) continue;
                     if (capture === session)
                         end(
                             ui(
@@ -251,20 +276,23 @@ async function drain(session: Capture) {
                     session.translating = false;
                 }
                 if (capture !== session) return;
+                if (paused()) continue;
                 if (!stillOpen(session)) return end(ui("Cambió el chat. Se detuvo el dictado."));
                 session.pendingText = text;
                 showTranslation(text);
                 hud(session, { phase: "translating", text, estimated: false });
                 await new Promise(resolve => setTimeout(resolve, 500));
             }
+            if (paused()) continue;
             const content = discordText(text);
             if (content.length > discordMessageLimit(UserStore?.getCurrentUser()?.premiumType)) {
                 rejectLongMessage(session, text, false);
                 continue;
             }
             await report(session, "transcribing", ui("Enviando…"), text);
-            hud(session, { phase: "sending", text, estimated: false });
             if (capture !== session) return;
+            if (paused()) continue;
+            hud(session, { phase: "sending", text, estimated: false });
             if (!stillOpen(session)) return end(ui("Cambió el chat. Se detuvo el dictado."));
             if (!composer()) return end(ui("El chat ya no tiene un cuadro de mensaje disponible."));
             // Use the client action with an explicit destination; don't touch the user's draft or the OS focus.
@@ -299,10 +327,9 @@ async function openMicrophone(session: Capture) {
         if (capture !== session) return;
         if (!stillOpen(session)) return end(ui("Cambió el chat. Se detuvo el dictado."));
         if (!composer()) return end(ui("El chat ya no tiene un cuadro de mensaje disponible."));
-        const stream = await navigator.mediaDevices.getUserMedia({
-            audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
-            video: false
-        });
+        const deviceId = MediaEngineStore?.getInputDeviceId?.();
+        const deviceName = deviceId && MediaEngineStore?.getInputDevices?.()?.[deviceId]?.name;
+        const stream = await openDiscordMicrophone(deviceId, deviceName || undefined);
         if (capture !== session) {
             stream.getTracks().forEach(track => track.stop());
             return;
@@ -311,13 +338,42 @@ async function openMicrophone(session: Capture) {
         if (!stillOpen(session) || !composer())
             return end(ui("Abre un chat donde puedas escribir y vuelve a activar el dictado."));
         const context = (session.context = new AudioContext());
-        const processor = (session.processor = context.createScriptProcessor(2048, 1, 1));
-        const detector = new PhraseDetector(context.sampleRate, session.pause);
-        const mute = context.createGain();
-        mute.gain.value = 0;
-        processor.onaudioprocess = event => {
+        let detector = new PhraseDetector(context.sampleRate, session.pause);
+        let lastSignal = performance.now();
+        session.refreshCallMute = () => {
+            if (!session.followCallMute) return;
+            const muted = Boolean(SelectedChannelStore?.getVoiceChannelId?.() &&
+                (MediaEngineStore?.isSelfMute?.() || MediaEngineStore?.isSelfDeaf?.()));
+            if (muted === Boolean(session.callMuted)) return;
+            session.callMuted = muted;
+            session.muteGeneration++;
+            for (const track of stream.getAudioTracks()) track.enabled = !muted;
+            detector = new PhraseDetector(context.sampleRate, session.pause);
+            session.queue.length = 0;
+            session.phraseParts.length = 0;
+            session.pendingText = undefined;
+            session.emptyTranscript = false;
+            session.microphoneWarning = false;
+            lastSignal = performance.now();
+            const detail = muted ? ui("Dictado en pausa: micrófono silenciado en Discord.") : "";
+            void report(session, "listening", ui("Escuchando"));
+            render(session.label, detail || ui("Escuchando"), true);
+            hud(session, { phase: "listening", detail, text: "" });
+        };
+        session.refreshCallMute();
+        const disconnect = await createMicrophoneCapture(context, stream, samples => {
             if (capture !== session) return;
-            const result = detector.push(event.inputBuffer.getChannelData(0));
+            session.refreshCallMute?.();
+            if (session.callMuted) return;
+            if (samples.some(sample => Math.abs(sample) >= 0.0005)) {
+                lastSignal = performance.now();
+                if (session.microphoneWarning) {
+                    session.microphoneWarning = false;
+                    render(session.label, ui("Escuchando"), true);
+                    hud(session, { phase: "listening", detail: "" });
+                }
+            }
+            const result = detector.push(samples);
             if (result.frames || result.final) {
                 if (session.queue.length >= 3) return end(ui("Hex no está siguiendo el ritmo. El dictado se detuvo."));
                 session.queue.push({
@@ -333,25 +389,23 @@ async function openMicrophone(session: Capture) {
                 );
                 if (
                     result.speech &&
-                    session.floatingHud &&
-                    !document.hasFocus() &&
                     !session.previewJob &&
                     Date.now() - (session.previewAt ?? 0) >= 1600
                 ) {
                     const frames = detector.snapshot();
                     if (frames) {
                         session.previewAt = Date.now();
+                        const generation = session.muteGeneration;
                         const wav = encodeWav(frames, context.sampleRate);
                         session.previewJob = VesktopNative.dictation
                             .speechPreview(wav)
                             .then(
                                 text => {
-                                    if (capture === session && text && !session.busy && session.phase === "speech")
-                                        hud(session, {
-                                            phase: "speech",
-                                            text: [...session.phraseParts, text].join(" "),
-                                            estimated: Boolean(session.translationTarget)
-                                        });
+                                    if (capture === session && generation === session.muteGeneration && text && !session.busy && session.phase === "speech") {
+                                        const preview = [...session.phraseParts, text].join(" ");
+                                        render(session.label, ui("Dictando."), true, preview);
+                                        hud(session, { phase: "speech", text: preview, estimated: Boolean(session.translationTarget) });
+                                    }
                                 },
                                 () => {}
                             )
@@ -361,8 +415,20 @@ async function openMicrophone(session: Capture) {
                     }
                 }
             }
-        };
-        context.createMediaStreamSource(stream).connect(processor).connect(mute).connect(context.destination);
+        });
+        if (capture !== session) {
+            disconnect();
+            return;
+        }
+        session.disconnectMicrophone = disconnect;
+        session.microphoneWatchdog = window.setInterval(() => {
+            if (capture !== session || session.callMuted || session.busy || session.phase !== "listening" ||
+                session.microphoneWarning || performance.now() - lastSignal < 5000) return;
+            session.microphoneWarning = true;
+            const detail = ui("Sin señal del micrófono. Comprueba la entrada de Discord.");
+            render(session.label, detail, true);
+            hud(session, { phase: "listening", detail });
+        }, 1000);
         for (const track of stream.getTracks()) {
             track.addEventListener("ended", () => {
                 if (capture === session) end(ui("El micrófono se desconectó."));
@@ -378,6 +444,9 @@ async function openMicrophone(session: Capture) {
             error instanceof Error ? error.message.match(/Carpeta de modelos de Hex: [^\r\n]+/)?.[0] : undefined;
         const detail =
             storageMessage ??
+            (error instanceof DOMException && error.name === "OverconstrainedError"
+                ? ui("No se encontró el micrófono seleccionado en Discord.")
+                : undefined) ??
             (error instanceof DOMException
                 ? ui("No se pudo abrir el micrófono. Comprueba los permisos de Windows.")
                 : ui("No se pudo preparar Hex. Comprueba la conexión y vuelve a intentarlo."));
@@ -398,6 +467,8 @@ onIpcCommand(IpcDictation.Start, (options: DictationOptions) => {
         pause: PAUSES.some(value => value === options.pause) ? options.pause : 1500,
         translationTarget: options.translationTarget,
         floatingHud: options.floatingHud,
+        followCallMute: options.followCallMute,
+        muteGeneration: 0,
         queue: [],
         phraseParts: [],
         busy: false
@@ -428,6 +499,7 @@ onIpcCommand(IpcDictation.Start, (options: DictationOptions) => {
     }
     session.watcher = window.setInterval(() => {
         if (!stillOpen(session)) end(ui("Cambió el chat. Se detuvo el dictado."));
+        else session.refreshCallMute?.();
     }, 250);
     void openMicrophone(session);
 });

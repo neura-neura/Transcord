@@ -7,7 +7,8 @@
 import { join } from "path";
 
 import { app, NativeImage, nativeImage } from "electron";
-import { BADGE_DIR } from "shared/paths";
+import { BADGE_DIR, STATIC_DIR } from "shared/paths";
+import type { TaskbarVoice } from "shared/taskbarPresence";
 
 import { AppEvents } from "./events";
 import { mainWin } from "./mainWindow";
@@ -23,7 +24,46 @@ function loadWindowsBadge(index: number) {
     return img;
 }
 
-let lastIndex: null | number = -1;
+const voiceDescriptions = {
+    idle: "In a voice call",
+    speaking: "Speaking",
+    muted: "Microphone muted"
+} satisfies Record<TaskbarVoice, string>;
+
+const voiceIcons = new Map<TaskbarVoice, NativeImage>();
+let voiceState: TaskbarVoice | null = null;
+let badgeCount = 0;
+let lastWindowId: number | undefined;
+let lastOverlay: TaskbarVoice | number | null;
+
+export function setTaskbarVoice(state: unknown) {
+    if (state !== null && (typeof state !== "string" || !Object.hasOwn(voiceDescriptions, state))) return;
+
+    voiceState = state as TaskbarVoice | null;
+    updateWindowsOverlay();
+}
+
+function updateWindowsOverlay() {
+    if (!mainWin || mainWin.isDestroyed()) return;
+
+    const [index, description] = getBadgeIndexAndDescription(badgeCount);
+    const overlay = voiceState ?? index;
+    if (mainWin.id === lastWindowId && lastOverlay === overlay) return;
+
+    if (voiceState) {
+        let icon = voiceIcons.get(voiceState);
+        if (!icon) {
+            icon = nativeImage.createFromPath(join(STATIC_DIR, "taskbar", `${voiceState}.png`));
+            voiceIcons.set(voiceState, icon);
+        }
+        mainWin.setOverlayIcon(icon, voiceDescriptions[voiceState]);
+    } else {
+        mainWin.setOverlayIcon(index === null ? null : loadWindowsBadge(index), description);
+    }
+
+    lastWindowId = mainWin.id;
+    lastOverlay = overlay;
+}
 
 /**
  * -1 = show unread indicator
@@ -45,12 +85,8 @@ export function setBadgeCount(count: number) {
             app.dock!.setBadge(count === -1 ? "•" : count.toString());
             break;
         case "win32":
-            const [index, description] = getBadgeIndexAndDescription(count);
-            if (lastIndex === index) break;
-
-            lastIndex = index;
-
-            mainWin.setOverlayIcon(index === null ? null : loadWindowsBadge(index), description);
+            badgeCount = count;
+            updateWindowsOverlay();
             break;
     }
 }

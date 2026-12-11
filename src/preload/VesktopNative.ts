@@ -17,7 +17,9 @@ import {
     ModelLibrary,
     ModelOperation
 } from "shared/dictation";
+import type { PluginRepositoryResult, PluginRepositorySelection } from "shared/pluginRepository";
 import type { Settings } from "shared/settings";
+import type { TaskbarVoice } from "shared/taskbarPresence";
 
 import { IpcEvents } from "../shared/IpcEvents";
 import { invoke, sendSync } from "./typedIpc";
@@ -91,6 +93,20 @@ export const VesktopNative = {
             onDevtoolsClose = onClose;
         }
     },
+    taskbarPresence:
+        process.platform === "win32"
+            ? {
+                  setVoice: (state: TaskbarVoice | null) => invoke<void>(IpcEvents.SET_TASKBAR_VOICE, state),
+                  // Older imported bundles still call this method until they are updated.
+                  flashMessage: () => Promise.resolve(),
+                  flashTrayMessage: (enabled: boolean) => invoke<void>(IpcEvents.SET_TRAY_MESSAGE_FLASH, enabled)
+              }
+            : undefined,
+    pluginRepository: {
+        get: () => invoke<PluginRepositorySelection | null>(IpcEvents.GET_PLUGIN_REPOSITORY),
+        import: (url: string) => invoke<PluginRepositoryResult>(IpcEvents.IMPORT_PLUGIN_REPOSITORY, url),
+        clear: () => invoke<void>(IpcEvents.CLEAR_PLUGIN_REPOSITORY)
+    },
     capturer: {
         getLargeThumbnail: (id: string) => invoke<string>(IpcEvents.CAPTURER_GET_LARGE_THUMBNAIL, id)
     },
@@ -145,6 +161,9 @@ export const VesktopNative = {
         savePreferences: (options: DictationPreferences) => invoke<string>(IpcDictation.SavePreferences, options),
         status: (status: DictationStatus) => invoke<void>(IpcDictation.Status, status),
         hex: (wav?: Uint8Array, intermediate = false) => invoke<string>(IpcDictation.Hex, wav, intermediate),
+        chatTranslationModels: () => invoke<string[]>(IpcDictation.ChatTranslationModels),
+        translateChat: (text: string, target: string, model: string) =>
+            invoke<string>(IpcDictation.TranslateChat, text, target, model),
         translate: (text: string) => invoke<string>(IpcDictation.Translate, text),
         onTranslationProgress: (cb: (text: string) => void) => {
             ipcRenderer.on(IpcDictation.TranslationProgress, (_, partial: string) => cb(partial));

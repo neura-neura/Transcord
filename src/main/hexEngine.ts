@@ -82,17 +82,16 @@ export async function openHexEngine(exe: string, signal: AbortSignal, env?: Node
                 const reader = response.body!.getReader();
                 const decoder = new TextDecoder();
                 let buffer = "";
-                let complete = false;
                 try {
                     for (;;) {
                         const { done, value } = await reader.read();
                         buffer += decoder.decode(value, { stream: !done });
                         const lines = buffer.split(/\r?\n/);
-                        buffer = done ? "" : lines.pop()!;
+                        if (!done) buffer = lines.pop()!;
                         for (const line of lines) {
                             if (!line.startsWith("data:")) continue;
                             const event = JSON.parse(line.slice(5));
-                            if (event.type === "ok") complete = true;
+                            if (event.type === "ok") return;
                             if (event.type === "error") {
                                 const reason =
                                     String(event.error?.code ?? "") + " " + String(event.error?.message ?? "");
@@ -117,7 +116,7 @@ export async function openHexEngine(exe: string, signal: AbortSignal, env?: Node
                 } finally {
                     await reader.cancel().catch(() => {});
                 }
-                if (!complete) throw new Error("Hex no preparó el modelo.");
+                throw new Error("Hex no preparó el modelo.");
             },
             async transcribe(model: string, wav: Uint8Array, signal: AbortSignal, language = "es") {
                 const response = await request(

@@ -20,6 +20,7 @@ addPatch({
     ],
 
     flashFrame() {
+        if (VesktopNative.taskbarPresence && Vencord.Plugins.plugins.TaskbarPresence?.started) return;
         if (Settings.store.enableTaskbarFlashing) {
             VesktopNative.win.flashFrame(true);
         }

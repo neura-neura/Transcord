@@ -41,8 +41,10 @@ document.addEventListener("DOMContentLoaded", () => {
         motion = state.motion !== false;
         const t = (value: string) => transcordText(state.locale, value);
         document.documentElement.lang = state.locale || "en";
+        if (state.theme) document.documentElement.dataset.theme = state.theme;
         document.body.dataset.phase = phase;
-        text("phase", t(labels[phase]));
+        text("phase", (phase === "starting" || phase === "listening") && state.detail ? t(state.detail) : t(labels[phase]));
+        field("phase").title = field("phase").textContent ?? "";
         text("target", state.target || "Transcord");
         field("target").title = state.target || "";
         text("stop", t("Detener"));

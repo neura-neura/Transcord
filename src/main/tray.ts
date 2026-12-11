@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { app, BrowserWindow, Menu, Tray } from "electron";
+import { app, BrowserWindow, Menu, nativeImage, Tray } from "electron";
 import { DictationLanguage, LANGUAGES, PAUSES } from "shared/dictation";
 import { sleep } from "shared/utils/sleep";
 
@@ -18,6 +18,7 @@ import {
     toggleDictation
 } from "./dictation";
 import { AppEvents } from "./events";
+import { clearPluginRepository } from "./pluginRepository";
 import { Settings } from "./settings";
 import { resolveAssetPath } from "./userAssets";
 import { clearData } from "./utils/clearData";
@@ -28,24 +29,57 @@ import { downloadVencordFiles } from "./utils/vencordLoader";
 let tray: Tray | undefined;
 let unobserveDictation: (() => void) | undefined;
 let trayVariant: "tray" | "trayUnread" = "tray";
+let trayImage: string | undefined;
+let hiddenIcon: Electron.NativeImage | undefined;
+let flashTimer: NodeJS.Timeout | undefined;
+let flashHidden = false;
+let imageRevision = 0;
+
+async function refreshTrayImage() {
+    const revision = ++imageRevision;
+    const image = await resolveAssetPath(trayVariant);
+    if (revision !== imageRevision) return;
+    trayImage = image;
+    if (!flashHidden) tray?.setImage(image);
+}
+
+export function setTrayMessageFlash(enabled: boolean) {
+    if (!enabled) {
+        clearInterval(flashTimer);
+        flashTimer = undefined;
+        if (flashHidden && trayImage) tray?.setImage(trayImage);
+        flashHidden = false;
+        return;
+    }
+    if (!tray || flashTimer || process.platform !== "win32") return;
+
+    // Windows keeps the tray entry and its position when we swap in a transparent icon.
+    hiddenIcon ??= nativeImage.createFromBitmap(Buffer.alloc(16 * 16 * 4), { width: 16, height: 16 });
+    const toggle = () => {
+        if (!tray || !trayImage) return;
+        flashHidden = !flashHidden;
+        tray.setImage(flashHidden ? hiddenIcon! : trayImage);
+    };
+    toggle();
+    flashTimer = setInterval(toggle, 550);
+}
 
 // resolve the image before checking tray, as it might get destroyed in the meantime
 AppEvents.on("userAssetChanged", async asset => {
     if (asset !== "tray" && asset !== "trayUnread") return;
 
-    const image = await resolveAssetPath(trayVariant);
-    tray?.setImage(image);
+    await refreshTrayImage();
 });
 
 AppEvents.on("setTrayVariant", async variant => {
     if (trayVariant === variant) return;
 
     trayVariant = variant;
-    const image = await resolveAssetPath(trayVariant);
-    tray?.setImage(image);
+    await refreshTrayImage();
 });
 
 export function destroyTray() {
+    setTrayMessageFlash(false);
     unobserveDictation?.();
     unobserveDictation = undefined;
     tray?.destroy();
@@ -72,6 +106,7 @@ async function waitForStatusNotifierHost() {
 
 export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean) => void) {
     const onTrayClick = () => {
+        setTrayMessageFlash(false);
         if (Settings.store.clickTrayToShowHide && win.isVisible()) win.hide();
         else showWindow(win);
     };
@@ -156,6 +191,7 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
                 {
                     label: "Repair Vencord",
                     async click() {
+                        await clearPluginRepository();
                         await downloadVencordFiles();
                         relaunch();
                     }
@@ -187,7 +223,9 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
     await waitForStatusNotifierHost();
     if (Settings.store.tray === false) return;
 
-    tray = new Tray(await resolveAssetPath(trayVariant));
+    await refreshTrayImage();
+    if (Settings.store.tray === false || win.isDestroyed()) return;
+    tray = new Tray(trayImage ?? (await resolveAssetPath(trayVariant)));
     unobserveDictation = observeDictation(refreshMenu);
     refreshMenu();
     tray.on("click", onTrayClick);

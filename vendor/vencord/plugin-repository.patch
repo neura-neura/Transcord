@@ -1,0 +1,18 @@
+diff --git a/src/components/settings/tabs/plugins/index.tsx b/src/components/settings/tabs/plugins/index.tsx
+--- a/src/components/settings/tabs/plugins/index.tsx
++++ b/src/components/settings/tabs/plugins/index.tsx
+@@ -45,5 +45,6 @@ import Plugins, { ExcludedPlugins, PluginMeta } from "~plugins";
+ 
+ import { PluginCard } from "./PluginCard";
++import { RepositoryImport } from "./RepositoryImport";
+ import { UIElementsButton } from "./UIElements";
+ 
+ export const cl = classNameFactory("vc-plugins-");
+@@ -263,6 +264,7 @@ function PluginSettings() {
+             <ReloadRequiredCard required={changes.hasChanges} />
+ 
+             <UIElementsButton />
++            <RepositoryImport />
+ 
+             <Heading tag="h4" className={classes(Margins.top20, Margins.bottom8)}>
+                 Filters

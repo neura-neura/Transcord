@@ -25,15 +25,17 @@ import { once } from "shared/utils/once";
 import type { SettingsStore } from "shared/utils/SettingsStore";
 
 import { createAboutWindow } from "./about";
+import { setTaskbarVoice } from "./appBadge";
 import { CommandLine } from "./cli";
 import { BrowserUserAgent, DEFAULT_HEIGHT, DEFAULT_WIDTH, MessageBoxChoice, MIN_HEIGHT, MIN_WIDTH } from "./constants";
 import { initDictation } from "./dictation";
 import { AppEvents } from "./events";
 import { sendRendererCommand } from "./ipcCommands";
 import { darwinURL } from "./main";
+import { clearPluginRepository } from "./pluginRepository";
 import { Settings, State, VencordSettings } from "./settings";
 import { createSplashWindow, updateSplashMessage } from "./splash";
-import { destroyTray, initTray } from "./tray";
+import { destroyTray, initTray, setTrayMessageFlash } from "./tray";
 import { clearData } from "./utils/clearData";
 import { isDiscordUrl } from "./utils/isDiscordUrl";
 import { handleExternalUrl, makeLinksOpenExternally } from "./utils/makeLinksOpenExternally";
@@ -436,7 +438,21 @@ function createMainWindow() {
 
     win.on("focus", () => {
         win.flashFrame(false);
+        setTrayMessageFlash(false);
     });
+
+    if (process.platform === "win32") {
+        win.webContents.on("did-start-navigation", ({ isMainFrame, isSameDocument }) => {
+            if (!isMainFrame || isSameDocument) return;
+            setTaskbarVoice(null);
+            setTrayMessageFlash(false);
+        });
+        win.webContents.on("render-process-gone", () => {
+            setTaskbarVoice(null);
+            setTrayMessageFlash(false);
+        });
+        win.on("closed", () => setTrayMessageFlash(false));
+    }
 
     initWindowBoundsListeners(win);
     if (!isDeckGameMode && (Settings.store.tray ?? true) && process.platform !== "darwin")
@@ -510,7 +526,7 @@ async function showStartupError(error: unknown) {
     if (response === MessageBoxChoice.Cancel) return app.exit(1);
 
     updateSplashMessage("Repairing Vencord...");
-    downloadVencordFiles().then(relaunch, showStartupError);
+    clearPluginRepository().then(downloadVencordFiles).then(relaunch, showStartupError);
 }
 
 export async function createWindows() {

@@ -19,6 +19,7 @@ export interface DictationOptions {
     pause: number;
     source: DictationLanguage;
     translationTarget?: DictationLanguage;
+    followCallMute?: boolean;
     floatingHud?: boolean;
     hudMotion?: boolean;
     hudIncoming?: boolean;
@@ -93,8 +94,10 @@ export type HudPhase =
     | "over-limit"
     | "error";
 export interface HudUpdate {
+    detail?: string;
     phase?: HudPhase;
     locale?: string;
+    theme?: "light" | "dark";
     text?: string;
     limit?: number;
     estimated?: boolean;
@@ -157,7 +160,7 @@ export class PhraseDetector {
     private samples = 0;
     private voiced = 0;
     private quiet = 0;
-    private noise = 0.003;
+    private noise = 0.0015;
     private continued = false;
     private breakAt = 0;
     private breakSamples = 0;
@@ -181,8 +184,8 @@ export class PhraseDetector {
         const active = this.phrase.length > 0 || this.continued;
         // Once a phrase starts, quieter syllables still count as speech and reset the silence.
         const threshold = active
-            ? Math.max(0.004, Math.min(0.026, this.noise * 1.8))
-            : Math.max(0.007, Math.min(0.05, this.noise * 3));
+            ? Math.max(0.002, Math.min(0.026, this.noise * 1.8))
+            : Math.max(0.0035, Math.min(0.05, this.noise * 3));
         const speech = rms > threshold;
         if (!active && !speech) this.noise = 0.97 * this.noise + 0.03 * rms;
         const copy = new Float32Array(frame);
@@ -239,6 +242,8 @@ export const enum IpcDictation {
     Status = "transcord:dictation-status",
     Hex = "transcord:dictation-hex",
     Translate = "transcord:translate",
+    TranslateChat = "transcord:translate-chat",
+    ChatTranslationModels = "transcord:chat-translation-models",
     TranslationProgress = "transcord:translation-progress",
     GetPreferences = "transcord:get-dictation-preferences",
     SavePreferences = "transcord:save-dictation-preferences",

@@ -14,17 +14,19 @@ import { join } from "path";
 import { app, BrowserWindow, clipboard, ClipboardItem, dialog, IpcMainInvokeEvent, session, shell } from "electron";
 
 import { IpcEvents } from "../shared/IpcEvents";
-import { setBadgeCount } from "./appBadge";
+import { setBadgeCount, setTaskbarVoice } from "./appBadge";
 import { autoStart } from "./autoStart";
 import { enableHardwareAcceleration } from "./main";
 import { mainWin } from "./mainWindow";
+import { clearPluginRepository, importPluginRepository, readPluginRepository } from "./pluginRepository";
 import { Settings, State } from "./settings";
+import { setTrayMessageFlash } from "./tray";
 import { handle, handleSync } from "./utils/ipcWrappers";
 import { PopoutWindows } from "./utils/popout";
 import { relaunch } from "./utils/relaunch";
 import { showWindow } from "./utils/showWindow";
 import { isValidVencordInstall } from "./utils/vencordLoader";
-import { VENCORD_FILES_DIR } from "./vencordFilesDir";
+import { BUNDLED_VENCORD_DIR, USING_BUNDLED_VENCORD, VENCORD_FILES_DIR } from "./vencordFilesDir";
 
 handleSync(IpcEvents.GET_VENCORD_PRELOAD_SCRIPT, () =>
     readFileSync(join(VENCORD_FILES_DIR, "vencordDesktopPreload.js"), "utf-8")
@@ -139,6 +141,41 @@ handle(IpcEvents.SET_BADGE_COUNT, (_, count: number) => setBadgeCount(count));
 handle(IpcEvents.FLASH_FRAME, (_, flag: boolean) => {
     if (!mainWin || mainWin.isDestroyed() || (flag && mainWin.isFocused())) return;
     mainWin.flashFrame(flag);
+});
+
+function isMainWindowSender(event: IpcMainInvokeEvent) {
+    return (
+        mainWin &&
+        !mainWin.isDestroyed() &&
+        event.sender === mainWin.webContents &&
+        event.senderFrame === mainWin.webContents.mainFrame
+    );
+}
+
+handle(IpcEvents.SET_TASKBAR_VOICE, (event, state: unknown) => {
+    if (process.platform === "win32" && isMainWindowSender(event)) setTaskbarVoice(state);
+});
+
+handle(IpcEvents.SET_TRAY_MESSAGE_FLASH, (event, enabled: unknown) => {
+    if (process.platform !== "win32" || !isMainWindowSender(event) || typeof enabled !== "boolean") return;
+    if (!enabled || !mainWin.isFocused()) setTrayMessageFlash(enabled);
+});
+
+handle(IpcEvents.GET_PLUGIN_REPOSITORY, event => {
+    if (!USING_BUNDLED_VENCORD || !isMainWindowSender(event)) return null;
+    const selection = readPluginRepository(BUNDLED_VENCORD_DIR);
+    return selection ? { url: selection.url, commit: selection.commit } : null;
+});
+
+handle(IpcEvents.IMPORT_PLUGIN_REPOSITORY, (event, url: unknown) => {
+    if (!USING_BUNDLED_VENCORD || !isMainWindowSender(event)) {
+        return { status: "error", message: "Esta opción requiere los archivos de Vencord integrados en Transcord." };
+    }
+    return importPluginRepository(mainWin, BUNDLED_VENCORD_DIR, url);
+});
+
+handle(IpcEvents.CLEAR_PLUGIN_REPOSITORY, event => {
+    if (isMainWindowSender(event)) return clearPluginRepository();
 });
 
 handle(IpcEvents.CLIPBOARD_COPY_IMAGE, async (_, buf: ArrayBuffer, src: string) => {

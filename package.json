@@ -1,9 +1,9 @@
 {
     "name": "transcord",
     "productName": "Transcord",
-    "version": "1.6.9-transcord.18",
+    "version": "1.6.9-transcord.24",
     "private": true,
-    "description": "Transcord: Vesktop con dictado local de Hex",
+    "description": "Transcord: Vesktop with local Hex dictation",
     "keywords": [],
     "homepage": "https://vencord.dev/",
     "license": "GPL-3.0-or-later",
