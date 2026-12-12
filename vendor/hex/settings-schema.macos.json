@@ -1,0 +1,735 @@
+[
+    {
+        "key": "keyboard_model_switching.enabled",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: switch the model when the keyboard input source changes (macOS, Windows, X11)",
+        "available": true
+    },
+    {
+        "key": "keyboard_model_switching.mappings",
+        "value": {},
+        "kind": "json",
+        "writable": true,
+        "about": "Input-source IDs mapped to a model and language; absent sources don't switch (macOS, Windows, X11)",
+        "available": true
+    },
+    {
+        "key": "release_microphone_while_idle",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Release the microphone between dictations",
+        "available": true
+    },
+    {
+        "key": "sound_effects",
+        "value": true,
+        "kind": "bool",
+        "writable": true,
+        "about": "Play recording and error tones",
+        "available": true
+    },
+    {
+        "key": "sound_effect_volume",
+        "value": 0.5,
+        "kind": "number",
+        "writable": true,
+        "about": "Tone volume from 0 to 1; 0 turns tones off",
+        "available": true
+    },
+    {
+        "key": "sound_theme",
+        "value": "classic",
+        "kind": "choice",
+        "choices": ["signature", "classic", "click", "soft", "wood", "analog", "thock"],
+        "writable": true,
+        "about": "Which sounds play; classic, Hex's original tones, is the default",
+        "available": true
+    },
+    {
+        "key": "microphone",
+        "value": null,
+        "kind": "text",
+        "writable": true,
+        "about": "Microphone by name; system-default (or none) follows the system's default input",
+        "available": true
+    },
+    {
+        "key": "avoid_bluetooth_microphone",
+        "value": true,
+        "kind": "bool",
+        "writable": true,
+        "about": "System default records from the built-in or another wired microphone, not a Bluetooth headset's",
+        "available": true
+    },
+    {
+        "key": "recording_audio_behavior",
+        "value": "do_nothing",
+        "kind": "choice",
+        "choices": ["mute", "pause_media", "do_nothing", "duck"],
+        "writable": true,
+        "about": "What other audio does while you dictate",
+        "available": true
+    },
+    {
+        "key": "recording_duck_volume",
+        "value": 0.20000000298023224,
+        "kind": "number",
+        "writable": true,
+        "about": "Fraction of original output volume while lowering audio, from 0 to 1",
+        "available": true
+    },
+    {
+        "key": "pause_browser_media",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: also pause a playing browser tab while dictating (macOS, with Pause media)",
+        "available": true
+    },
+    {
+        "key": "double_tap_lock",
+        "value": true,
+        "kind": "bool",
+        "writable": true,
+        "about": "Double-tap the dictation shortcut to keep recording hands-free",
+        "available": true
+    },
+    {
+        "key": "double_tap_only",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Only a double tap starts dictation (needs double_tap_lock and a key chord)",
+        "available": true
+    },
+    {
+        "key": "shortcut_mode",
+        "value": "hold",
+        "kind": "choice",
+        "choices": ["hold", "toggle"],
+        "writable": true,
+        "about": "Hold the shortcut while speaking, or press once to start and again to finish",
+        "available": true
+    },
+    {
+        "key": "dictation_hotkey",
+        "value": "option",
+        "kind": "shortcut",
+        "writable": true,
+        "about": "The dictation shortcut",
+        "available": true
+    },
+    {
+        "key": "paste_last_hotkey",
+        "value": "option+shift+v",
+        "kind": "shortcut",
+        "writable": true,
+        "about": "The paste-last-dictation shortcut; none turns it off",
+        "available": true
+    },
+    {
+        "key": "raw_dictation_hotkey",
+        "value": null,
+        "kind": "shortcut",
+        "writable": true,
+        "about": "Dictate without processing: dictates and pastes the words as heard, skipping the Output steps; none (the default) turns it off",
+        "available": true
+    },
+    {
+        "key": "second_dictation_hotkey",
+        "value": null,
+        "kind": "shortcut",
+        "writable": true,
+        "about": "Labs: another shortcut that dictates like dictation_hotkey, such as a key on an external keyboard (macOS, with labs.second_dictation_shortcut); none (the default) turns it off",
+        "available": true
+    },
+    {
+        "key": "show_dock_icon",
+        "value": true,
+        "kind": "bool",
+        "writable": true,
+        "about": "Keep Hex in the Dock when Settings is closed (macOS)",
+        "available": true
+    },
+    {
+        "key": "transcription.model",
+        "value": "parakeet_unified_en",
+        "kind": "text",
+        "writable": false,
+        "about": "The dictation model",
+        "available": true
+    },
+    {
+        "key": "transcription.language",
+        "value": "en",
+        "kind": "text",
+        "writable": false,
+        "about": "The dictation language",
+        "available": true
+    },
+    {
+        "key": "transcription_recents",
+        "value": [],
+        "kind": "json",
+        "writable": false,
+        "about": "Recently used models, each with its language",
+        "available": true
+    },
+    {
+        "key": "vocabulary_boost",
+        "value": "normal",
+        "kind": "choice",
+        "choices": ["off", "light", "normal", "strong"],
+        "writable": true,
+        "about": "How readily transcription swaps heard words for a vocabulary term",
+        "available": true
+    },
+    {
+        "key": "dictation_processing.default_mode",
+        "value": {
+            "applications": [],
+            "browser_hosts": [],
+            "name": "Global",
+            "post_processing": {
+                "deadline_seconds": 30,
+                "enabled": false,
+                "model": null,
+                "prompt": "Rewrite the transcript into clear, natural text while preserving the speaker's intended meaning.",
+                "variant": null
+            },
+            "replacements": [],
+            "transformations": []
+        },
+        "kind": "json",
+        "writable": true,
+        "about": "The Global mode: replacements, transformations, and rewriting",
+        "available": true
+    },
+    {
+        "key": "dictation_processing.modes",
+        "value": [],
+        "kind": "json",
+        "writable": true,
+        "about": "Modes for specific apps and websites, as a JSON array",
+        "available": true
+    },
+    {
+        "key": "history_retention",
+        "value": "week",
+        "kind": "choice",
+        "choices": ["off", "day", "week", "month", "forever"],
+        "writable": true,
+        "about": "How long dictation history is kept",
+        "available": true
+    },
+    {
+        "key": "labs.live_text",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: provisional words beside the HUD while dictating",
+        "available": true
+    },
+    {
+        "key": "labs.live_chapters",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: chapter meeting transcripts while recording",
+        "available": true
+    },
+    {
+        "key": "labs.playground",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: the scene and story browser in the window",
+        "available": true
+    },
+    {
+        "key": "labs.vocabulary_biasing",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: bias Parakeet transcription toward the vocabulary",
+        "available": true
+    },
+    {
+        "key": "labs.mouse_shortcuts",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: record mouse buttons as shortcuts (macOS)",
+        "available": true
+    },
+    {
+        "key": "labs.unload_idle",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: unload the speech model when idle, freeing its memory",
+        "available": true
+    },
+    {
+        "key": "labs.unload_idle_minutes",
+        "value": "15",
+        "kind": "choice",
+        "choices": ["5", "15", "30", "60"],
+        "writable": true,
+        "about": "Minutes unused before Labs › Unload model when idle unloads the model",
+        "available": true
+    },
+    {
+        "key": "labs.restore_shortcut_default",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: offer Restore default beside the Paste last dictation shortcut",
+        "available": true
+    },
+    {
+        "key": "labs.keep_on_clipboard",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: leave the dictation on the clipboard after pasting instead of restoring what was there (macOS)",
+        "available": true
+    },
+    {
+        "key": "labs.copy_only",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: put the dictation on the clipboard instead of pasting it (macOS)",
+        "available": true
+    },
+    {
+        "key": "labs.spoken_formatting",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: turn spoken \"new line\", \"new paragraph\", and \"open/close quote\" into line breaks and quotation marks",
+        "available": true
+    },
+    {
+        "key": "labs.spoken_symbols",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: turn spoken \"comma\", \"colon\", \"hashtag\", \"underscore\", and similar words into symbols joined to their words",
+        "available": true
+    },
+    {
+        "key": "labs.filler_words",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: remove filler words such as um and uh from dictations, without an AI model",
+        "available": true
+    },
+    {
+        "key": "labs.subtitle_export",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: export meeting transcripts as SRT or VTT subtitles with hex meetings show --srt|--vtt",
+        "available": true
+    },
+    {
+        "key": "labs.second_dictation_shortcut",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: second_dictation_hotkey dictates like the dictation shortcut (macOS)",
+        "available": true
+    },
+    {
+        "key": "labs.smart_spacing",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: add a space before a dictation pasted right after a word (macOS)",
+        "available": true
+    },
+    {
+        "key": "labs.picker_sort_filter",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: sort the Local transcription picker by recommendation, size, or name, and show only models for the saved language",
+        "available": true
+    },
+    {
+        "key": "labs.sided_modifier_chords",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: the shortcut recorder keeps which side each modifier of a modifier-only chord is on, such as Right Command + Right Option (macOS)",
+        "available": true
+    },
+    {
+        "key": "labs.tap_or_hold",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: in Toggle mode, a press held past the hold threshold dictates until it lifts; a short tap still starts and stops (macOS)",
+        "available": true
+    },
+    {
+        "key": "labs.benchmark_details",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: the Local transcription picker shows each model's raw error rate (WER or CER), benchmark, source, and conditions",
+        "available": true
+    },
+    {
+        "key": "labs.parakeet_ultra",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: Parakeet Ultra, Moondream's post-trained Parakeet v3, in the Local transcription picker; stays on while it is the dictation model",
+        "available": true
+    },
+    {
+        "key": "labs.standalone_special_keys",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: shortcuts may use Menu, Pause, or Scroll Lock, alone or with modifiers (Linux); off puts such a shortcut back to its default",
+        "available": true
+    },
+    {
+        "key": "labs.history_stats",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: a summary of retained dictations at the top of History, and hex history stats",
+        "available": true
+    },
+    {
+        "key": "labs.recent_dictations",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: a Copy Recent Dictation submenu in the menu bar that copies one of the last five dictations (macOS)",
+        "available": true
+    },
+    {
+        "key": "labs.skip_pauses",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: a dictation transcribed as a whole clip hears only the start and end of each long pause, so slow computers paste sooner (Linux and Windows)",
+        "available": true
+    },
+    {
+        "key": "labs.stop_when_call_ends",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: a meeting recording Hex started on its own stops 30 s after its call app leaves the microphone and goes quiet, unless you keep recording (macOS)",
+        "available": true
+    },
+    {
+        "key": "labs.output_fixes",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: Output's Try card offers Vocabulary and Fix this, which copies an agent prompt naming the wrong result",
+        "available": true
+    },
+    {
+        "key": "meetings.enabled",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: Meetings (beta), call detection, recording, and transcripts",
+        "available": true
+    },
+    {
+        "key": "meetings.output_folder",
+        "value": null,
+        "kind": "path",
+        "writable": true,
+        "about": "Folder for meeting Markdown; none uses ~/Documents/Hex Meetings",
+        "available": true
+    },
+    {
+        "key": "meetings.summarize_with_apple_intelligence",
+        "value": true,
+        "kind": "bool",
+        "writable": true,
+        "about": "Title and summarize meetings with Apple Intelligence",
+        "available": true
+    },
+    {
+        "key": "meetings.summarize_with_opencode",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Title and summarize meetings with the OpenCode model (sends the transcript to it)",
+        "available": true
+    },
+    {
+        "key": "meetings.show_recording_indicator",
+        "value": true,
+        "kind": "bool",
+        "writable": true,
+        "about": "Show the floating recording indicator during meetings",
+        "available": true
+    },
+    {
+        "key": "meetings.recording_indicator_corner",
+        "value": "top_right",
+        "kind": "choice",
+        "choices": ["top_right", "top_left", "bottom_right", "bottom_left"],
+        "writable": true,
+        "about": "Screen corner of the meeting recording indicator",
+        "available": true
+    },
+    {
+        "key": "meetings.retention",
+        "value": null,
+        "kind": "choice",
+        "choices": ["day", "week", "month", "forever"],
+        "writable": true,
+        "about": "How long finished meetings are kept before they move to the Trash; none keeps new meetings 24 hours and older ones until you choose",
+        "available": true
+    },
+    {
+        "key": "meetings.providers",
+        "value": [],
+        "kind": "json",
+        "writable": true,
+        "about": "Per-app call choices, as a JSON array of {key, label, policy: ask|always_record|never_offer}",
+        "available": true
+    },
+    {
+        "key": "meetings.calendar.connected",
+        "value": false,
+        "kind": "bool",
+        "writable": false,
+        "about": "A calendar is connected for meeting reminders",
+        "available": true
+    },
+    {
+        "key": "meetings.calendar.excluded_calendars",
+        "value": [],
+        "kind": "json",
+        "writable": true,
+        "about": "Calendars left out of reminders, as a JSON array of EventKit identifiers",
+        "available": true
+    },
+    {
+        "key": "meetings.calendar.remind",
+        "value": true,
+        "kind": "bool",
+        "writable": true,
+        "about": "Remind before calendar meetings",
+        "available": true
+    },
+    {
+        "key": "meetings.calendar.lead_minutes",
+        "value": "1",
+        "kind": "choice",
+        "choices": ["0", "1", "2", "5"],
+        "writable": true,
+        "about": "Minutes before a meeting its reminder shows",
+        "available": true
+    },
+    {
+        "key": "experimental.hex_microphone",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: the Voice Filter and its Hex Microphone virtual input",
+        "available": true
+    },
+    {
+        "key": "experimental.hex_microphone_mode",
+        "value": "muffled",
+        "kind": "choice",
+        "choices": ["normal", "muffled", "quiet", "muted", "chipmunk", "robot", "walkie", "underwater", "far"],
+        "writable": true,
+        "about": "What Hex Microphone does to your voice while you dictate",
+        "available": true
+    },
+    {
+        "key": "experimental.hex_microphone_comfort_noise",
+        "value": true,
+        "kind": "bool",
+        "writable": true,
+        "about": "Hex Microphone fills silence with soft noise",
+        "available": true
+    },
+    {
+        "key": "experimental.hex_microphone_strength",
+        "value": 1.0,
+        "kind": "number",
+        "writable": true,
+        "about": "How strongly Hex Microphone applies its filter, from 0 to 1",
+        "available": true
+    },
+    {
+        "key": "enable_on_launch",
+        "value": true,
+        "kind": "bool",
+        "writable": true,
+        "about": "Start listening when Hex opens (Windows and Linux)",
+        "available": false
+    },
+    {
+        "key": "paste_with_shift",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Paste with Ctrl-Shift-V for terminals (Linux and Windows)",
+        "available": true
+    },
+    {
+        "key": "gnome_keyboard_shortcuts",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Hex's own GNOME custom keyboard shortcuts, for GNOME without a shortcuts portal (Linux)",
+        "available": true
+    },
+    {
+        "key": "share_dictation_shortcut",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Labs: let other apps see the dictation shortcut too (Windows)",
+        "available": false
+    },
+    {
+        "key": "ui_language",
+        "value": null,
+        "kind": "choice",
+        "choices": ["en", "pl", "zh", "zh-Hant", "ja", "de", "es", "uk", "pt", "fr"],
+        "writable": true,
+        "about": "Interface language; none follows the system",
+        "available": true
+    },
+    {
+        "key": "transcription_device",
+        "value": "auto",
+        "kind": "choice",
+        "choices": ["auto", "gpu", "cpu"],
+        "writable": true,
+        "about": "Where the speech model runs: auto (a GPU unless it failed before), gpu, or cpu (Linux and Windows)",
+        "available": true
+    },
+    {
+        "key": "indicator_position",
+        "value": "top",
+        "kind": "choice",
+        "choices": ["top", "bottom", "hidden"],
+        "writable": true,
+        "about": "Where the dictation HUD appears",
+        "available": true
+    },
+    {
+        "key": "updates.channel",
+        "value": null,
+        "kind": "choice",
+        "choices": ["stable", "dev"],
+        "writable": true,
+        "about": "Update channel; none follows the build (dev builds use dev, others stable)",
+        "available": true
+    },
+    {
+        "key": "capture.enabled",
+        "value": true,
+        "kind": "bool",
+        "writable": true,
+        "about": "Annotate: record the screen while you draw and talk (on by default)",
+        "available": true
+    },
+    {
+        "key": "capture.hotkey",
+        "value": "option+shift+s",
+        "kind": "shortcut",
+        "writable": true,
+        "about": "The Annotate shortcut: press to start recording and again to finish",
+        "available": true
+    },
+    {
+        "key": "capture.transcriber",
+        "value": "parakeet",
+        "kind": "choice",
+        "choices": ["parakeet", "apple"],
+        "writable": true,
+        "about": "What transcribes a capture's narration: Hex's loaded model or Apple's",
+        "available": true
+    },
+    {
+        "key": "capture.folder",
+        "value": null,
+        "kind": "path",
+        "writable": true,
+        "about": "Folder for new captures; none uses Scrawl's captures folder",
+        "available": true
+    },
+    {
+        "key": "capture.media_days",
+        "value": 7,
+        "kind": "integer",
+        "writable": true,
+        "about": "Days a capture keeps its video and audio; none keeps them",
+        "available": true
+    },
+    {
+        "key": "capture.bundle_days",
+        "value": 30,
+        "kind": "integer",
+        "writable": true,
+        "about": "Days a capture is kept; none keeps it",
+        "available": true
+    },
+    {
+        "key": "capture.capsule_flow",
+        "value": "list",
+        "kind": "choice",
+        "choices": ["list", "toast", "menu_bar", "cursor", "notch"],
+        "writable": true,
+        "about": "How the capture capsule offers where to send a capture (prototypes): a list, a one-line toast, the menu bar, a card at the pointer, or a notch",
+        "available": true
+    },
+    {
+        "key": "capture.routing",
+        "value": {
+            "agentHost": null,
+            "agentOpencode": null,
+            "aliases": {},
+            "apps": {},
+            "autoSend": "rules",
+            "delivery": "steer",
+            "jev": null,
+            "jevApiKey": null,
+            "jevRouting": false,
+            "refusedRules": [],
+            "sendCaptures": true,
+            "servers": {},
+            "sites": {},
+            "smartRouting": false,
+            "undoWindowSec": null
+        },
+        "kind": "json",
+        "writable": true,
+        "about": "Where captures go among OpenCode sessions: Scrawl's router settings (autoSend, sites, apps, smartRouting, …) as a JSON object",
+        "available": true
+    },
+    {
+        "key": "capture.show_overlays_in_recordings",
+        "value": false,
+        "kind": "bool",
+        "writable": true,
+        "about": "Let screen recordings, captures included, show Hex's capsules, ink, and HUD (for demos)",
+        "available": true
+    }
+]

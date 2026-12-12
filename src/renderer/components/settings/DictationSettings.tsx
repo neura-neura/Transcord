@@ -6,12 +6,17 @@
 
 import { useEffect, useState } from "@vencord/types/webpack/common";
 import { ui, useUiLocale } from "renderer/transcordLocale";
+import { isMac } from "renderer/utils";
 import {
     DEFAULT_SHORTCUT,
+    DEFAULT_OLLAMA_MODEL,
     DictationLanguage,
     DictationPreferences,
     LANGUAGES,
+    MAC_DEFAULT_SHORTCUT,
+    MAC_SHORTCUT_MODIFIERS,
     PAUSES,
+    SHORTCUT_MODIFIERS,
     supportsDictationLanguage
 } from "shared/dictation";
 
@@ -20,13 +25,21 @@ import { hexModelGroup, hexModelStatus, modelGroups } from "./modelPresentation"
 import "./dictationSettings.css";
 
 const languages = Object.entries(LANGUAGES);
-const modifierChoices = ["Control", "Control+Shift", "Control+Alt", "Control+Alt+Shift", "Alt", "Alt+Shift"];
+const modifierChoices = isMac ? MAC_SHORTCUT_MODIFIERS : SHORTCUT_MODIFIERS;
 const keyChoices = [
     ...Array.from({ length: 12 }, (_, index) => "F" + (index + 1)),
     ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 ];
 
 function formatShortcut(value: string) {
+    if (isMac) {
+        return value
+            .replace("Command", "⌘")
+            .replace("Control", "⌃")
+            .replace("Alt", "⌥")
+            .replace("Shift", "⇧")
+            .replaceAll("+", " ");
+    }
     return value.replace("Control", "Ctrl").replace("Shift", ui("Mayús")).replaceAll("+", " + ");
 }
 
@@ -34,11 +47,14 @@ export default function DictationSettings() {
     useUiLocale();
     const [options, setOptions] = useState<DictationPreferences>();
     const [activeShortcut, setActiveShortcut] = useState("");
+    const [alternateShortcut, setAlternateShortcut] = useState("");
     const [models, setModels] = useState<Awaited<ReturnType<typeof VesktopNative.dictation.models>>>();
     const [loadingModels, setLoadingModels] = useState(false);
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
     const [loadFailed, setLoadFailed] = useState(false);
+    const [preparing, setPreparing] = useState(false);
+    const [setupMessage, setSetupMessage] = useState("");
 
     async function refreshModels() {
         setLoadingModels(true);
@@ -56,10 +72,12 @@ export default function DictationSettings() {
             state => {
                 setOptions(state.preferences);
                 setActiveShortcut(state.shortcut);
+                setAlternateShortcut(state.alternateShortcut);
             },
             () => setLoadFailed(true)
         );
         void refreshModels();
+        return VesktopNative.dictation.onModelProgress(text => setSetupMessage(ui(text)));
     }, []);
 
     if (!options)
@@ -94,12 +112,34 @@ export default function DictationSettings() {
         setSaving(true);
         try {
             const error = await VesktopNative.dictation.savePreferences(options);
-            if (!error) setActiveShortcut(options.accelerator);
+            if (!error) {
+                const state = await VesktopNative.dictation.preferences();
+                setActiveShortcut(state.shortcut);
+                setAlternateShortcut(state.alternateShortcut);
+            }
             setMessage(error ? ui(error) : ui("Cambios guardados."));
         } catch {
             setMessage(ui("No se pudieron guardar los cambios. Inténtalo de nuevo."));
         } finally {
             setSaving(false);
+        }
+    }
+
+    async function prepareTranslation() {
+        setPreparing(true);
+        setSetupMessage(ui("Comprobando Ollama…"));
+        try {
+            const reply = await VesktopNative.dictation.modelAction({
+                engine: "ollama",
+                action: "prepare",
+                model: DEFAULT_OLLAMA_MODEL
+            });
+            setSetupMessage(ui(reply.error ?? reply.result ?? "Listo."));
+            await refreshModels();
+        } catch {
+            setSetupMessage(ui("La tarea no se pudo completar."));
+        } finally {
+            setPreparing(false);
         }
     }
 
@@ -218,6 +258,28 @@ export default function DictationSettings() {
 
             <fieldset disabled={saving}>
                 <legend>{ui("Traducción local con Ollama")}</legend>
+                <div>
+                    <p>
+                        {ui(
+                            "La preparación detecta Ollama y lo instala si hace falta. Usa el modelo recomendado si ya está disponible o lo descarga (1,9 GB)."
+                        )}
+                    </p>
+                    <div className="transcord-settings-footer">
+                        <button
+                            type="button"
+                            disabled={preparing || loadingModels}
+                            onClick={() => void prepareTranslation()}
+                        >
+                            {ui("Preparar traducción local")}
+                        </button>
+                        {preparing && (
+                            <button type="button" onClick={() => void VesktopNative.dictation.cancelModelAction()}>
+                                {ui("Cancelar")}
+                            </button>
+                        )}
+                    </div>
+                    <p role="status">{setupMessage}</p>
+                </div>
                 <label>
                     {ui("Traducir a")}
                     <select
@@ -340,8 +402,17 @@ export default function DictationSettings() {
                 <p>
                     {ui("Atajo activo:")}{" "}
                     <strong>{activeShortcut ? formatShortcut(activeShortcut) : ui("ninguno disponible")}</strong>
+                    {alternateShortcut && (
+                        <>
+                            {" "}
+                            / <strong>{formatShortcut(alternateShortcut)}</strong>
+                        </>
+                    )}
                 </p>
-                <button type="button" onClick={() => change({ accelerator: DEFAULT_SHORTCUT })}>
+                <button
+                    type="button"
+                    onClick={() => change({ accelerator: isMac ? MAC_DEFAULT_SHORTCUT : DEFAULT_SHORTCUT })}
+                >
                     {ui("Restablecer atajo")}
                 </button>
             </fieldset>

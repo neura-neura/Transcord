@@ -217,6 +217,24 @@ export default function ModelLibraryPanel() {
             </fieldset>
 
             {kind === "ollama" && (
+                <fieldset disabled={busy || loading}>
+                    <legend>{ui("Preparar traducción local")}</legend>
+                    <p>
+                        {ui(
+                            "La preparación detecta Ollama y lo instala si hace falta. Usa el modelo recomendado si ya está disponible o lo descarga (1,9 GB)."
+                        )}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() =>
+                            void action({ engine: "ollama", action: "prepare", model: DEFAULT_OLLAMA_MODEL })
+                        }
+                    >
+                        {ui("Preparar traducción local")}
+                    </button>
+                </fieldset>
+            )}
+            {kind === "ollama" && (
                 <details className="transcord-model-tools">
                     <summary>{ui("Descargar otro modelo o editar el texto de prueba")}</summary>
                     <fieldset disabled={busy || loading}>

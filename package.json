@@ -1,7 +1,7 @@
 {
     "name": "transcord",
     "productName": "Transcord",
-    "version": "1.6.9-transcord.24",
+    "version": "1.6.9-transcord.25",
     "private": true,
     "description": "Transcord: Vesktop with local Hex dictation",
     "keywords": [],
@@ -15,6 +15,7 @@
         "buildLibVesktop": "pnpm -C packages/libvesktop install && pnpm -C packages/libvesktop run build",
         "package": "pnpm build && electron-builder",
         "package:dir": "pnpm build && electron-builder --dir",
+        "package:mac": "bash scripts/build-transcord-macos.sh",
         "lint": "oxlint src scripts packages/discord-rpc",
         "lint:fix": "pnpm lint --fix",
         "fmt": "oxfmt",
@@ -70,7 +71,6 @@
             "LICENSE"
         ],
         "beforePack": "scripts/build/beforePack.mjs",
-        "afterPack": "scripts/build/afterPack.mjs",
         "toolsets": {
             "appimage": "1.0.3"
         },
@@ -121,29 +121,45 @@
             }
         },
         "mac": {
+            "executableName": "Transcord",
+            "icon": "build/icon.icns",
             "target": [
                 {
-                    "target": "default",
+                    "target": "dmg",
                     "arch": [
-                        "universal"
+                        "arm64"
                     ]
                 }
             ],
+            "artifactName": "Transcord-macOS-${arch}.${ext}",
             "category": "public.app-category.social-networking",
+            "minimumSystemVersion": "15.0",
+            "entitlements": "build/entitlements.mac.plist",
+            "entitlementsInherit": "build/entitlements.mac.plist",
             "darkModeSupport": true,
             "extendInfo": {
-                "NSMicrophoneUsageDescription": "This app needs access to the microphone",
-                "NSCameraUsageDescription": "This app needs access to the camera",
-                "com.apple.security.device.audio-input": true,
-                "com.apple.security.device.camera": true,
-                "CFBundleIconName": "Icon"
+                "NSMicrophoneUsageDescription": "Transcord uses your microphone for voice calls and local dictation.",
+                "NSCameraUsageDescription": "Transcord uses your camera for video calls.",
+                "NSAudioCaptureUsageDescription": "Transcord uses system audio when you choose to share it with your screen."
             },
-            "requirements": "build/signing-requirements.txt",
-            "notarize": true
+            "signIgnore": [
+                "/Contents/Resources/hex/"
+            ],
+            "extraResources": [
+                {
+                    "from": "vendor/macos/hex",
+                    "to": "hex"
+                },
+                {
+                    "from": "vendor/vencord/runtime",
+                    "to": "vencord"
+                }
+            ]
         },
         "dmg": {
-            "background": "build/background.tiff",
+            "background": "build/transcord-dmg.png",
             "icon": "build/icon.icns",
+            "writeUpdateInfo": false,
             "iconSize": 105,
             "window": {
                 "width": 512,

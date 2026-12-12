@@ -4,8 +4,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { join } from "path";
+
 import { app, BrowserWindow, Menu, nativeImage, Tray } from "electron";
 import { DictationLanguage, LANGUAGES, PAUSES } from "shared/dictation";
+import { STATIC_DIR } from "shared/paths";
+import type { TaskbarVoice } from "shared/taskbarPresence";
 import { sleep } from "shared/utils/sleep";
 
 import { createAboutWindow } from "./about";
@@ -29,31 +33,49 @@ import { downloadVencordFiles } from "./utils/vencordLoader";
 let tray: Tray | undefined;
 let unobserveDictation: (() => void) | undefined;
 let trayVariant: "tray" | "trayUnread" = "tray";
-let trayImage: string | undefined;
+let trayImage: Electron.NativeImage | undefined;
+let trayVoice: TaskbarVoice | null = null;
 let hiddenIcon: Electron.NativeImage | undefined;
 let flashTimer: NodeJS.Timeout | undefined;
 let flashHidden = false;
+let dockBounce = -1;
 let imageRevision = 0;
 
 async function refreshTrayImage() {
     const revision = ++imageRevision;
-    const image = await resolveAssetPath(trayVariant);
+    const path = await resolveAssetPath(trayVariant);
     if (revision !== imageRevision) return;
+    const isMac = process.platform === "darwin";
+    const voiceImage = isMac && trayVoice;
+    let image = nativeImage.createFromPath(voiceImage ? join(STATIC_DIR, "taskbar", voiceImage + ".png") : path);
+    if (isMac && !voiceImage && !image.isEmpty()) {
+        const { width, height } = image.getSize();
+        image = image.resize(width >= height ? { width: 18 } : { height: 18 });
+    }
     trayImage = image;
     if (!flashHidden) tray?.setImage(image);
 }
 
+export function setTrayVoice(state: TaskbarVoice | null) {
+    if (trayVoice === state) return;
+    trayVoice = state;
+    void refreshTrayImage();
+}
+
 export function setTrayMessageFlash(enabled: boolean) {
     if (!enabled) {
+        if (dockBounce >= 0) app.dock?.cancelBounce(dockBounce);
+        dockBounce = -1;
         clearInterval(flashTimer);
         flashTimer = undefined;
         if (flashHidden && trayImage) tray?.setImage(trayImage);
         flashHidden = false;
         return;
     }
-    if (!tray || flashTimer || process.platform !== "win32") return;
+    if (process.platform === "darwin" && dockBounce < 0) dockBounce = app.dock?.bounce("informational") ?? -1;
+    if (!tray || flashTimer || (process.platform !== "win32" && process.platform !== "darwin")) return;
 
-    // Windows keeps the tray entry and its position when we swap in a transparent icon.
+    // Swap the image so the icon keeps its position while it flashes.
     hiddenIcon ??= nativeImage.createFromBitmap(Buffer.alloc(16 * 16 * 4), { width: 16, height: 16 });
     const toggle = () => {
         if (!tray || !trayImage) return;
@@ -138,7 +160,7 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
         tray.setToolTip(["Transcord", phaseLabel, target].filter(Boolean).join(" · ").slice(0, 127));
         tray.setContextMenu(
             Menu.buildFromTemplate([
-                ...(process.platform === "win32"
+                ...(process.platform === "win32" || process.platform === "darwin"
                     ? [
                           { label: action + (shortcut ? " · " + shortcut : ""), click: toggleDictation },
                           {
@@ -197,7 +219,7 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
                     }
                 },
                 {
-                    label: "Reset Vesktop",
+                    label: "Reset Transcord",
                     async click() {
                         await clearData(win);
                     }
@@ -221,12 +243,10 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
     };
 
     await waitForStatusNotifierHost();
-    if (Settings.store.tray === false) return;
-
     await refreshTrayImage();
-    if (Settings.store.tray === false || win.isDestroyed()) return;
-    tray = new Tray(trayImage ?? (await resolveAssetPath(trayVariant)));
+    if (tray || !trayImage || !Settings.store.tray || win.isDestroyed()) return;
+    tray = new Tray(trayImage);
     unobserveDictation = observeDictation(refreshMenu);
     refreshMenu();
-    tray.on("click", onTrayClick);
+    if (process.platform !== "darwin") tray.on("click", onTrayClick);
 }

@@ -32,6 +32,7 @@ import { createLiveTranscript } from "shared/liveTranscript";
 import { onIpcCommand } from "./ipcCommands";
 import { createMicrophoneCapture, openDiscordMicrophone } from "./microphoneCapture";
 import { currentLocale, ui } from "./transcordLocale";
+import { isMac } from "./utils";
 
 import "./dictation.css";
 
@@ -342,8 +343,10 @@ async function openMicrophone(session: Capture) {
         let lastSignal = performance.now();
         session.refreshCallMute = () => {
             if (!session.followCallMute) return;
-            const muted = Boolean(SelectedChannelStore?.getVoiceChannelId?.() &&
-                (MediaEngineStore?.isSelfMute?.() || MediaEngineStore?.isSelfDeaf?.()));
+            const muted = Boolean(
+                SelectedChannelStore?.getVoiceChannelId?.() &&
+                (MediaEngineStore?.isSelfMute?.() || MediaEngineStore?.isSelfDeaf?.())
+            );
             if (muted === Boolean(session.callMuted)) return;
             session.callMuted = muted;
             session.muteGeneration++;
@@ -387,11 +390,7 @@ async function openMicrophone(session: Capture) {
                     result.speech ? "speech" : "listening",
                     result.speech ? ui("Dictando…") : ui("Escuchando")
                 );
-                if (
-                    result.speech &&
-                    !session.previewJob &&
-                    Date.now() - (session.previewAt ?? 0) >= 1600
-                ) {
+                if (result.speech && !session.previewJob && Date.now() - (session.previewAt ?? 0) >= 1600) {
                     const frames = detector.snapshot();
                     if (frames) {
                         session.previewAt = Date.now();
@@ -401,10 +400,20 @@ async function openMicrophone(session: Capture) {
                             .speechPreview(wav)
                             .then(
                                 text => {
-                                    if (capture === session && generation === session.muteGeneration && text && !session.busy && session.phase === "speech") {
+                                    if (
+                                        capture === session &&
+                                        generation === session.muteGeneration &&
+                                        text &&
+                                        !session.busy &&
+                                        session.phase === "speech"
+                                    ) {
                                         const preview = [...session.phraseParts, text].join(" ");
                                         render(session.label, ui("Dictando."), true, preview);
-                                        hud(session, { phase: "speech", text: preview, estimated: Boolean(session.translationTarget) });
+                                        hud(session, {
+                                            phase: "speech",
+                                            text: preview,
+                                            estimated: Boolean(session.translationTarget)
+                                        });
                                     }
                                 },
                                 () => {}
@@ -422,8 +431,15 @@ async function openMicrophone(session: Capture) {
         }
         session.disconnectMicrophone = disconnect;
         session.microphoneWatchdog = window.setInterval(() => {
-            if (capture !== session || session.callMuted || session.busy || session.phase !== "listening" ||
-                session.microphoneWarning || performance.now() - lastSignal < 5000) return;
+            if (
+                capture !== session ||
+                session.callMuted ||
+                session.busy ||
+                session.phase !== "listening" ||
+                session.microphoneWarning ||
+                performance.now() - lastSignal < 5000
+            )
+                return;
             session.microphoneWarning = true;
             const detail = ui("Sin señal del micrófono. Comprueba la entrada de Discord.");
             render(session.label, detail, true);
@@ -448,7 +464,10 @@ async function openMicrophone(session: Capture) {
                 ? ui("No se encontró el micrófono seleccionado en Discord.")
                 : undefined) ??
             (error instanceof DOMException
-                ? ui("No se pudo abrir el micrófono. Comprueba los permisos de Windows.")
+                ? ui("No se pudo abrir el micrófono. Comprueba los permisos de {os}.").replace(
+                      "{os}",
+                      isMac ? "macOS" : "Windows"
+                  )
                 : ui("No se pudo preparar Hex. Comprueba la conexión y vuelve a intentarlo."));
         end(detail);
     }

@@ -23,7 +23,7 @@ export type UserAssetType = (typeof CUSTOMIZABLE_ASSETS)[number];
 
 const DEFAULT_ASSETS: Record<UserAssetType, string> = {
     splash: "splash.svg",
-    tray: `tray/${process.platform === "darwin" ? "trayTemplate" : "tray"}.png`,
+    tray: "tray/tray.png",
     trayUnread: "tray/trayUnread.png"
 };
 

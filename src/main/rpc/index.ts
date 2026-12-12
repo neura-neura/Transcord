@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { existsSync } from "fs";
 import { join } from "path";
 
 import { CloseCode, createRpcServer, startGameDetection } from "discord-rpc";
@@ -36,18 +37,21 @@ function start() {
         onDisconnect: id => sendRendererCommand(IpcCommands.RPC_DISCONNECT, id).catch(() => {})
     });
 
-    gameDetection = startGameDetection({
-        nativePath: join(STATIC_DIR, `dist/game-detection-${process.arch}.node`),
-        cachePath: join(SESSION_DATA_DIR, "arrpc-detectable-db.json"),
-        onChange: sendGame
-    });
+    const nativePath = join(STATIC_DIR, `dist/game-detection-${process.arch}.node`);
+    if (existsSync(nativePath)) {
+        gameDetection = startGameDetection({
+            nativePath,
+            cachePath: join(SESSION_DATA_DIR, "arrpc-detectable-db.json"),
+            onChange: sendGame
+        });
+    }
 }
 
 function stop() {
     if (!server) return;
 
     server.stop();
-    gameDetection!.stop();
+    gameDetection?.stop();
     server = gameDetection = null;
 
     sendRendererCommand(IpcCommands.RPC_RESET).catch(() => {});
@@ -58,7 +62,7 @@ handle(IpcEvents.RPC_READY, () => {
 
     if (server) {
         server.closeAll(CloseCode.Normal, "Renderer reloaded");
-        gameDetection!.getGames().forEach(game => sendGame(game, true));
+        gameDetection?.getGames().forEach(game => sendGame(game, true));
     } else if (Settings.store.arRPC) {
         start();
     }

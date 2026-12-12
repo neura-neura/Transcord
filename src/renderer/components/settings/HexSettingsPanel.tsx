@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from "@vencord/types/webpack/common";
 import { ui, useUiLocale } from "renderer/transcordLocale";
+import { isMac } from "renderer/utils";
 import { HexSetting } from "shared/dictation";
 
 import "./dictationSettings.css";
+
+const os = isMac ? "macOS" : "Windows";
 
 export default function HexSettingsPanel() {
     useUiLocale();
@@ -31,15 +34,16 @@ export default function HexSettingsPanel() {
         if (!selected) return;
         setSaving(true);
         try {
+            const numeric = selected.kind === "number" || selected.kind === "integer";
             const parsed =
                 selected.kind === "bool"
                     ? value === "true"
-                    : selected.kind === "number"
+                    : numeric
                       ? Number(value)
                       : selected.kind === "json"
                         ? JSON.parse(value)
                         : value;
-            if (selected.kind === "number" && (!value.trim() || !Number.isFinite(parsed)))
+            if (numeric && (!value.trim() || !Number.isFinite(parsed)))
                 throw new Error(ui("Escribe un número válido."));
             const error = await VesktopNative.dictation.saveHexSetting(selected.key, parsed);
             setMessage(error ? ui(error) : ui("Ajuste de Hex guardado."));
@@ -54,7 +58,11 @@ export default function HexSettingsPanel() {
     const visible = settings?.filter(item => (item.key + " " + item.about).toLowerCase().includes(query.toLowerCase()));
     return (
         <section className="transcord-settings">
-            <p>{ui("Configuración avanzada que expone Hex 3.3.0 en Windows. Se guarda en el perfil de Transcord.")}</p>
+            <p>
+                {ui(
+                    "Configuración avanzada que expone Hex 3.3.0 en {os}. Se guarda en el perfil de Transcord."
+                ).replace("{os}", os)}
+            </p>
             <p>
                 {ui(
                     "Las opciones de la aplicación nativa de Hex (por ejemplo, su menú, la grabación de reuniones o sus atajos globales) no cambian el flujo de dictado en Discord. Para el atajo y los idiomas de Discord usa Dictado y traducción."
@@ -88,7 +96,7 @@ export default function HexSettingsPanel() {
                         {visible?.map(item => (
                             <option key={item.key} value={item.key}>
                                 {item.key}
-                                {item.available ? "" : " · " + ui("No disponible en Windows")}
+                                {item.available ? "" : " · " + ui("No disponible en {os}").replace("{os}", os)}
                             </option>
                         ))}
                     </select>

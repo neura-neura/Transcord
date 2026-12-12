@@ -7,9 +7,9 @@ import { join } from "path";
 import { setTimeout as delay } from "timers/promises";
 
 import { downloadFailure, ensureModelFolder } from "./modelStorage";
+import { findOllamaRuntime, installOllamaRuntime, OllamaRuntimePaths } from "./ollamaRuntime";
 
-interface Runtime {
-    executable: string;
+interface Runtime extends OllamaRuntimePaths {
     models: string;
     external: string;
 }
@@ -47,6 +47,8 @@ export async function ensureOllamaStorage() {
 }
 
 async function launch(server: Server, models: string) {
+    const executable = await findOllamaRuntime(config);
+    if (!executable) throw new Error("Ollama todavía no está instalado.");
     const probe = createServer();
     await new Promise<void>((resolve, reject) => {
         probe.once("error", reject);
@@ -56,7 +58,7 @@ async function launch(server: Server, models: string) {
     if (!address || typeof address === "string") throw new Error("No se pudo asignar un puerto.");
     await new Promise<void>((resolve, reject) => probe.close(error => (error ? reject(error) : resolve())));
     const host = "127.0.0.1:" + address.port;
-    const proc = (server.child = spawn(config.executable, ["serve"], {
+    const proc = (server.child = spawn(executable, ["serve"], {
         windowsHide: true,
         stdio: "ignore",
         env: {
@@ -86,7 +88,11 @@ async function launch(server: Server, models: string) {
         await delay(150);
     }
     if (!failed) stopServer(server);
-    throw new Error("No se pudo iniciar el motor de Ollama incluido.");
+    throw new Error("No se pudo iniciar el motor de Ollama.");
+}
+
+export function prepareOllamaRuntime(signal: AbortSignal, progress: (text: string) => void) {
+    return installOllamaRuntime(config, signal, progress);
 }
 
 function getServer(server: Server, folder: string, init?: () => Promise<void>) {
@@ -199,7 +205,9 @@ async function referenceBlob(original: string, target: string, info: { dev: bigi
             await link(original, target);
         } catch {
             throw new Error(
-                "Windows no permitió enlazar el modelo detectado sin copiarlo. Si está en otra unidad, activa el modo para desarrolladores de Windows o descarga el modelo en Transcord."
+                process.platform === "win32"
+                    ? "Windows no permitió enlazar el modelo detectado sin copiarlo. Si está en otra unidad, activa el modo para desarrolladores de Windows o descarga el modelo en Transcord."
+                    : "No se pudo enlazar el modelo detectado. Comprueba los permisos de la carpeta o descarga el modelo en Transcord."
             );
         }
     }
@@ -265,7 +273,7 @@ export async function ollamaMutation(
                 if (item.error)
                     throw new Error(downloadFailure("Ollama", String(item.error)) ?? String(item.error).slice(0, 300));
                 if (item.status === "success") complete = true;
-                if (item.total > 0)
+                if (item.total > 0 && Number.isFinite(item.completed))
                     progress("Descargando capa · " + Math.round((100 * item.completed) / item.total) + " %");
                 else if (item.status) progress(String(item.status).slice(0, 100));
             }

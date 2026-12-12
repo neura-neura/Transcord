@@ -12,6 +12,7 @@ import type { TaskbarVoice } from "shared/taskbarPresence";
 
 import { AppEvents } from "./events";
 import { mainWin } from "./mainWindow";
+import { setTrayVoice } from "./tray";
 
 const imgCache = new Map<number, NativeImage>();
 function loadWindowsBadge(index: number) {
@@ -38,9 +39,14 @@ let lastOverlay: TaskbarVoice | number | null;
 
 export function setTaskbarVoice(state: unknown) {
     if (state !== null && (typeof state !== "string" || !Object.hasOwn(voiceDescriptions, state))) return;
-
+    if (voiceState === state) return;
     voiceState = state as TaskbarVoice | null;
-    updateWindowsOverlay();
+    if (process.platform === "darwin") {
+        app.dock?.setIcon(join(STATIC_DIR, "dock", (voiceState ?? "default") + ".png"));
+        setTrayVoice(voiceState);
+    } else if (process.platform === "win32") {
+        updateWindowsOverlay();
+    }
 }
 
 function updateWindowsOverlay() {

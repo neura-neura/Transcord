@@ -61,6 +61,7 @@ export interface Settings {
 
 export interface State {
     dictation?: DictationPreferences;
+    macDictationShortcutMigrated?: boolean;
     maximized?: boolean;
     minimized?: boolean;
     windowBounds?: Rectangle;

@@ -62,6 +62,8 @@ async function copyGameDetection() {
             const dest = `./static/dist/game-detection-${arch}.node`;
             // Overwriting in place crashes a running instance, as the addon is mapped into memory
             await rm(dest, { force: true });
+            // The upstream native addon ships prebuilds for Linux and Windows.
+            if (process.platform === "darwin") return;
             await copyFile(`${prebuilds}/${process.platform}-${arch}/rpc_native.node`, dest);
         })
     ).catch(() => console.warn("Failed to copy game detection. Building without game detection support"));

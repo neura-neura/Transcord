@@ -1,27 +1,41 @@
-# Transcord for Windows x64
+# Transcord desktop
 
-Transcord combines [Vesktop](https://github.com/Vencord/Vesktop), Vencord plugins, [Hex 3.3.0](https://github.com/anomalyco/hex/releases/tag/v3.3.0) for local speech recognition, and [Ollama 0.40.14](https://github.com/ollama/ollama/releases/tag/v0.40.14) for optional local translation. The installer includes both engines and runs Ollama on the CPU. You can reuse detected models or download a model from the app.
+Transcord combines [Vesktop](https://github.com/Vencord/Vesktop), Vencord plugins, [Hex 3.3.0](https://github.com/anomalyco/hex/releases/tag/v3.3.0) for local speech recognition, and [Ollama](https://github.com/ollama/ollama) for optional local translation. Windows x64 includes both engines. The macOS installer includes Hex and sets up Ollama from inside the app.
+
+## macOS
+
+On an Apple Silicon Mac with macOS 15 or later and Node.js 22 or later, run:
+
+```sh
+bash scripts/build-transcord-macos.sh
+```
+
+Open the DMG from Releases or from `dist/transcord` after building it. Drag **Transcord** to **Applications**, and open it there. The build uses an ad-hoc signature and has no Apple notarization. If macOS blocks the first launch because it cannot verify the developer, try opening the app first, then use **System Settings → Privacy & Security → Open Anyway**.
+
+Allow microphone access when you first use voice or dictation. Press **Command + Shift + 9** to toggle dictation. **Command + Shift + F9** also works when the default shortcut is selected and F9 is available. On a Windows-layout keyboard connected to a Mac, the Windows key normally maps to Command. The Transcord menu bar icon also has dictation controls. The settings, Discord session and managed models are stored in `~/Library/Application Support/Transcord`. Replace the app in Applications to update it in place.
 
 ## First run
 
 1. Install Transcord, open it, and sign in to Discord.
 2. In **User Settings → Model Library**, download, test, or delete models managed by Transcord. You can select models detected from Hex or Ollama in their original location.
 3. In **Dictation and translation**, choose the models, languages, pause before sending, and global shortcut. Mandarin Chinese is available for dictation. Translation starts off.
-4. Open the chat and press **Ctrl + Shift + F9** to start or stop dictation, including from another app. Transcord waits for the configured silence before completing and sending the message. Changing chats, stopping the microphone, or suspending the computer cancels the pending send.
+4. Open the chat and press **Ctrl + Shift + F9** on Windows or **Command + Shift + 9** on macOS to start or stop dictation, including from another app. Transcord waits for the configured silence before completing and sending the message. Changing chats, stopping the microphone, or suspending the computer cancels the pending send.
 
 Hex can download a compatible model on first use. For translation, select a detected model or download one such as `kaelri/hy-mt2:1.8b-q8_0`. You can also enter another Ollama model name and tag in the library. The library's translation test runs locally and sends no Discord message.
+
+Choose **Set up local translation** in **Dictation and translation** or **Model Library → Ollama**. On macOS, Transcord checks for a compatible Ollama installation. If needed, it downloads and verifies Ollama 0.40.14 and installs it into the Transcord profile. Setup reuses the recommended HY-MT2 model if it already exists or downloads it into Transcord's model library.
 
 The model selectors group Hex models by status and filter them by compatible language. If the selected model becomes incompatible, Transcord switches to **Automatic**. Use **Test** to check an Ollama model's translation. A storage error for one engine is shown in the library while the other engine remains available.
 
 ## Advanced Hex settings
 
-The **Advanced Hex** panel lists the 86 settings exposed by Hex 3.3.0. Search by name or description. The bundled CLI validates and saves values for editable settings. Controls unavailable on Windows are marked in the panel. The Discord dictation workflow uses the controls under **Dictation and translation**.
+The **Advanced Hex** panel lists the settings exposed by Hex 3.3.0 for your platform. Search by name or description. The bundled CLI validates and saves values for editable settings. The Discord dictation workflow uses the controls under **Dictation and translation**.
 
-## Windows taskbar and system tray
+## TaskbarPresence
 
 Import the Transcord plugin repository, then find **TaskbarPresence** in **User Settings → Vencord → Plugins**. Its settings have separate toggles for the taskbar voice indicator and the message alert in the tray beside the clock.
 
-The taskbar indicator is gray while you are quiet in a call, green while you speak, and shows a crossed-out microphone when muted. When an eligible new message arrives while Transcord is in the background, the tray icon disappears and reappears until you return to the window or click the icon.
+The voice indicator appears on the Windows taskbar or on the macOS Dock icon and menu bar. It is gray while you are quiet in a call, green while you speak, and shows a crossed-out microphone when muted. When an eligible new message arrives while Transcord is in the background, it flashes the tray or menu bar icon. On macOS, the Dock icon also bounces briefly.
 
 ## Plugin repositories
 

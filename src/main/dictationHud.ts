@@ -80,6 +80,7 @@ function syncHud() {
             show: false,
             frame: false,
             transparent: true,
+            type: process.platform === "darwin" ? "panel" : undefined,
             hasShadow: false,
             skipTaskbar: true,
             resizable: false,
@@ -92,6 +93,9 @@ function syncHud() {
             }
         });
         overlay.setAlwaysOnTop(true, "screen-saver");
+        if (process.platform === "darwin") {
+            overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
+        }
         overlay.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
         overlay.webContents.on("will-navigate", event => event.preventDefault());
         overlay.once("closed", () => {

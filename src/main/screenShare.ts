@@ -97,7 +97,9 @@ export function registerScreenShareHandler() {
         const streams: Streams = {
             video: source
         };
-        if (choice.audio && process.platform === "win32") {
+        if (choice.audio && request.audioRequested && process.platform === "darwin") {
+            streams.audio = "loopback";
+        } else if (choice.audio && process.platform === "win32") {
             // @ts-expect-error loopbackWithoutChrome is real but not documented
             streams.audio = supportsLoopbackWithoutChrome ? "loopbackWithoutChrome" : "loopback";
         }

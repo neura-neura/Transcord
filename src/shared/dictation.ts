@@ -62,12 +62,22 @@ export interface ModelLibrary {
 }
 export interface ModelOperation {
     engine: "hex" | "ollama";
-    action: "pull" | "delete" | "test";
+    action: "pull" | "delete" | "test" | "prepare";
     model: string;
     sample?: string;
     target?: DictationLanguage;
 }
 export const DEFAULT_SHORTCUT = "Control+Shift+F9";
+export const MAC_DEFAULT_SHORTCUT = "Command+Shift+9";
+export const MAC_ALTERNATE_SHORTCUT = "Command+Shift+F9";
+export const SHORTCUT_MODIFIERS = ["Control", "Control+Shift", "Control+Alt", "Control+Alt+Shift", "Alt", "Alt+Shift"];
+export const MAC_SHORTCUT_MODIFIERS = [
+    "Command",
+    "Command+Shift",
+    "Command+Alt",
+    "Command+Alt+Shift",
+    ...SHORTCUT_MODIFIERS
+];
 export const DEFAULT_OLLAMA_MODEL = "kaelri/hy-mt2:1.8b-q8_0";
 
 export const MAX_TRANSCRIPT_LENGTH = 12_000;

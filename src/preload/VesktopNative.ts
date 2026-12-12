@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { Node } from "@vencord/venmic";
 import { ipcRenderer } from "electron/renderer";
 import type { IpcMessage, IpcResponse } from "main/ipcCommands";
 import {
@@ -20,6 +19,7 @@ import {
 import type { PluginRepositoryResult, PluginRepositorySelection } from "shared/pluginRepository";
 import type { Settings } from "shared/settings";
 import type { TaskbarVoice } from "shared/taskbarPresence";
+import type { VenmicNode } from "shared/venmic";
 
 import { IpcEvents } from "../shared/IpcEvents";
 import { invoke, sendSync } from "./typedIpc";
@@ -94,7 +94,7 @@ export const VesktopNative = {
         }
     },
     taskbarPresence:
-        process.platform === "win32"
+        process.platform === "win32" || process.platform === "darwin"
             ? {
                   setVoice: (state: TaskbarVoice | null) => invoke<void>(IpcEvents.SET_TASKBAR_VOICE, state),
                   // Older imported bundles still call this method until they are updated.
@@ -114,10 +114,11 @@ export const VesktopNative = {
     virtmic: {
         list: () =>
             invoke<
-                { ok: false; isGlibCxxOutdated: boolean } | { ok: true; targets: Node[]; hasPipewirePulse: boolean }
+                | { ok: false; isGlibCxxOutdated: boolean }
+                | { ok: true; targets: VenmicNode[]; hasPipewirePulse: boolean }
             >(IpcEvents.VIRT_MIC_LIST),
-        start: (include: Node[]) => invoke<void>(IpcEvents.VIRT_MIC_START, include),
-        startSystem: (exclude: Node[]) => invoke<void>(IpcEvents.VIRT_MIC_START_SYSTEM, exclude),
+        start: (include: VenmicNode[]) => invoke<void>(IpcEvents.VIRT_MIC_START, include),
+        startSystem: (exclude: VenmicNode[]) => invoke<void>(IpcEvents.VIRT_MIC_START_SYSTEM, exclude),
         unmute: () => invoke<void>(IpcEvents.VIRT_MIC_UNMUTE),
         stop: () => invoke<void>(IpcEvents.VIRT_MIC_STOP)
     },
@@ -135,7 +136,10 @@ export const VesktopNative = {
         close: (id: string, code: number, message?: string) => invoke<void>(IpcEvents.RPC_CLOSE, id, code, message)
     },
     dictation: {
-        preferences: () => invoke<{ preferences: DictationPreferences; shortcut: string }>(IpcDictation.GetPreferences),
+        preferences: () =>
+            invoke<{ preferences: DictationPreferences; shortcut: string; alternateShortcut: string }>(
+                IpcDictation.GetPreferences
+            ),
         hud: (data: HudUpdate) => invoke<void>(IpcDictation.HudUpdate, data),
         speechPreview: (wav: Uint8Array) => invoke<string>(IpcDictation.SpeechPreview, wav),
         library: () => invoke<ModelLibrary>(IpcDictation.Library),

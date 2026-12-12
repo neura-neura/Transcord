@@ -84,7 +84,7 @@ function initMenuBar(win: BrowserWindow) {
 
     const subMenu = [
         {
-            label: "About Vesktop",
+            label: "About Transcord",
             click: createAboutWindow
         },
         {
@@ -96,7 +96,7 @@ function initMenuBar(win: BrowserWindow) {
             toolTip: "Vesktop will automatically restart after this operation"
         },
         {
-            label: "Reset Vesktop",
+            label: "Reset Transcord",
             async click() {
                 await clearData(win);
             },
@@ -293,7 +293,7 @@ function initStaticTitle(win: BrowserWindow) {
 
     addSettingsListener("staticTitle", enabled => {
         if (enabled) {
-            win.setTitle("Vesktop");
+            win.setTitle("Transcord");
             win.on("page-title-updated", listener);
         } else {
             win.off("page-title-updated", listener);
@@ -398,7 +398,7 @@ function buildBrowserWindowOptions(): BrowserWindowConstructorOptions {
     }
 
     if (staticTitle) {
-        options.title = "Vesktop";
+        options.title = "Transcord";
     }
 
     if (process.platform === "darwin") {
@@ -441,7 +441,7 @@ function createMainWindow() {
         setTrayMessageFlash(false);
     });
 
-    if (process.platform === "win32") {
+    if (process.platform === "win32" || process.platform === "darwin") {
         win.webContents.on("did-start-navigation", ({ isMainFrame, isSameDocument }) => {
             if (!isMainFrame || isSameDocument) return;
             setTaskbarVoice(null);
@@ -455,8 +455,7 @@ function createMainWindow() {
     }
 
     initWindowBoundsListeners(win);
-    if (!isDeckGameMode && (Settings.store.tray ?? true) && process.platform !== "darwin")
-        initTray(win, q => (isQuitting = q));
+    if (!isDeckGameMode && (Settings.store.tray ?? true)) initTray(win, q => (isQuitting = q));
 
     initMenuBar(win);
     makeLinksOpenExternally(win);

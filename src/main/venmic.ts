@@ -6,16 +6,16 @@
 
 import { join } from "path";
 
-import type { LinkData, Node, PatchBay as PatchBayType } from "@vencord/venmic";
 import { app } from "electron";
 import { IpcEvents } from "shared/IpcEvents";
 import { STATIC_DIR } from "shared/paths";
+import type { VenmicAddon, VenmicLink, VenmicNode, VenmicPatchBay } from "shared/venmic";
 
 import { Settings } from "./settings";
 import { handle } from "./utils/ipcWrappers";
 
-let PatchBay: typeof PatchBayType | undefined;
-let patchBayInstance: PatchBayType | undefined;
+let PatchBay: VenmicAddon["PatchBay"] | undefined;
+let patchBayInstance: VenmicPatchBay | undefined;
 
 let imported = false;
 let initialized = false;
@@ -31,8 +31,7 @@ function importVenmic() {
     imported = true;
 
     try {
-        PatchBay = (require(join(STATIC_DIR, `dist/venmic-${process.arch}.node`)) as typeof import("@vencord/venmic"))
-            .PatchBay;
+        PatchBay = (require(join(STATIC_DIR, `dist/venmic-${process.arch}.node`)) as VenmicAddon).PatchBay;
 
         hasPipewirePulse = PatchBay.hasPipeWire();
     } catch (e: any) {
@@ -68,13 +67,13 @@ function getRendererAudioServicePid() {
     );
 }
 
-function buildLinkData({ include, exclude }: { include?: Node[]; exclude?: Node[] }) {
+function buildLinkData({ include, exclude }: { include?: VenmicNode[]; exclude?: VenmicNode[] }) {
     const pid = getRendererAudioServicePid();
 
     const { mute, ignoreDevices, ignoreInputMedia, ignoreVirtual, workaround, onlySpeakers, onlyDefaultSpeakers } =
         Settings.store.audio ?? {};
 
-    const data: LinkData = {
+    const data: VenmicLink = {
         mute: mute ?? true,
         include: include ?? [],
         exclude: exclude ?? [],
@@ -112,11 +111,11 @@ handle(IpcEvents.VIRT_MIC_LIST, () => {
     return targets ? { ok: true, targets, hasPipewirePulse } : { ok: false, isGlibCxxOutdated };
 });
 
-handle(IpcEvents.VIRT_MIC_START, (_, include: Node[]) => {
+handle(IpcEvents.VIRT_MIC_START, (_, include: VenmicNode[]) => {
     return obtainVenmic()?.link(buildLinkData({ include }));
 });
 
-handle(IpcEvents.VIRT_MIC_START_SYSTEM, (_, exclude: Node[]) => {
+handle(IpcEvents.VIRT_MIC_START_SYSTEM, (_, exclude: VenmicNode[]) => {
     return obtainVenmic()?.link(buildLinkData({ exclude }));
 });
 

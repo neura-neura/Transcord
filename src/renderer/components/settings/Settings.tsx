@@ -103,9 +103,8 @@ const SettingsOptions: Record<string, Array<BooleanSetting | SettingsComponent>>
     Behaviour: [
         {
             key: "tray",
-            title: "Tray Icon",
-            description: "Add a tray icon for Vesktop",
-            invisible: () => isMac
+            title: isMac ? "Menu Bar Icon" : "Tray Icon",
+            description: isMac ? "Add Transcord and dictation controls to the menu bar" : "Add a tray icon for Vesktop"
         },
         {
             key: "minimizeToTray",
@@ -117,7 +116,8 @@ const SettingsOptions: Record<string, Array<BooleanSetting | SettingsComponent>>
         {
             key: "clickTrayToShowHide",
             title: "Hide/Show on tray click",
-            description: "Left clicking tray icon will toggle the vesktop window visibility."
+            description: "Left clicking tray icon will toggle the vesktop window visibility.",
+            invisible: () => isMac
         },
         {
             key: "disableMinSize",

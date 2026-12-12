@@ -11,16 +11,27 @@ import { DATA_DIR } from "./constants";
 import { openHexEngine } from "./hexEngine";
 import { ensureModelFolder, modelStorageFailure } from "./modelStorage";
 
-export const engineResources = () => (app.isPackaged ? process.resourcesPath : join(app.getAppPath(), "vendor"));
-export const hexExe = () => join(engineResources(), "hex", "hex.exe");
+export const engineResources = () =>
+    app.isPackaged
+        ? process.resourcesPath
+        : join(app.getAppPath(), process.platform === "darwin" ? "vendor/macos" : "vendor");
+const hexFolder = () => join(engineResources(), "hex");
+export const hexExe = () =>
+    process.platform === "darwin"
+        ? join(hexFolder(), "Hex.app", "Contents", "MacOS", "hex")
+        : join(hexFolder(), "hex.exe");
 const profile = () => join(DATA_DIR, "Hex");
 export const hexModelsFolder = () => join(profile(), "models");
 const externalModelFolders = () =>
-    [...new Set([
-        process.env.HEX_APPLICATION_SUPPORT_DIR && join(process.env.HEX_APPLICATION_SUPPORT_DIR, "models"),
-        process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "hex", "models"),
-        join(app.getPath("appData"), "hex", "models")
-    ].filter((folder): folder is string => Boolean(folder)))].filter(folder => folder !== hexModelsFolder());
+    [
+        ...new Set(
+            [
+                process.env.HEX_APPLICATION_SUPPORT_DIR && join(process.env.HEX_APPLICATION_SUPPORT_DIR, "models"),
+                process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "hex", "models"),
+                join(app.getPath("appData"), "hex", "models")
+            ].filter((folder): folder is string => Boolean(folder))
+        )
+    ].filter(folder => folder !== hexModelsFolder());
 export const hexEnv = () => ({ ...process.env, HEX_APPLICATION_SUPPORT_DIR: profile() });
 
 const catalog: Record<string, string> = {
@@ -151,9 +162,7 @@ export async function changeHexModel(
 }
 
 export async function hexSettings(): Promise<HexSetting[]> {
-    const schema = JSON.parse(
-        await readFile(join(engineResources(), "hex", "settings-schema.json"), "utf8")
-    ) as HexSetting[];
+    const schema = JSON.parse(await readFile(join(hexFolder(), "settings-schema.json"), "utf8")) as HexSetting[];
     const saved = JSON.parse(
         await readFile(join(profile(), "settings.json"), "utf8").catch(error => {
             if (error.code === "ENOENT") return "{}";
@@ -162,13 +171,20 @@ export async function hexSettings(): Promise<HexSetting[]> {
     );
     return schema.map(item => {
         const value = item.key.split(".").reduce((current, key) => current?.[key], saved);
+        if (item.kind === "shortcut" && Array.isArray(value?.keys)) {
+            const chord = value.keys.map((key: { modifier?: string; side?: string; label?: string }) => {
+                if (!key.modifier) return key.label?.toLowerCase().replaceAll(" ", "");
+                return key.side === "left" || key.side === "right" ? `${key.side}-${key.modifier}` : key.modifier;
+            });
+            return { ...item, value: chord.join("+") };
+        }
         return value === undefined ? item : { ...item, value };
     });
 }
 
 export async function setHexSetting(key: string, value: unknown) {
     const setting = (await hexSettings()).find(item => item.key === key);
-    if (!setting?.available || !setting.writable) throw new Error("Este ajuste no se puede cambiar en Windows.");
+    if (!setting?.available || !setting.writable) throw new Error("Este ajuste no se puede cambiar.");
     const payload = JSON.stringify({ [key]: value });
     if (payload.length > 65536) throw new Error("El valor es demasiado largo.");
     await mkdir(profile(), { recursive: true });

@@ -4,11 +4,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { BrowserWindow } from "electron";
+import { app, BrowserWindow } from "electron";
 
 import { showDictationMainWindow } from "../dictationHud";
 
 export function showWindow(win: BrowserWindow) {
+    if (process.platform === "darwin" && app.isHidden()) app.show();
     if (win.isMinimized()) win.restore();
     showDictationMainWindow(win);
     win.show();

@@ -28,10 +28,10 @@ import {
     UserStore,
     useState
 } from "@vencord/types/webpack/common";
-import { Node } from "@vencord/venmic";
 import type { Dispatch, SetStateAction } from "react";
 import { State, useSettings, useVesktopState } from "renderer/settings";
-import { isLinux, isWindows } from "renderer/utils";
+import { isLinux, isMac, isWindows } from "renderer/utils";
+import type { VenmicNode } from "shared/venmic";
 
 import { SimpleErrorBoundary } from "./SimpleErrorBoundary";
 
@@ -46,8 +46,8 @@ export type StreamFps = (typeof StreamFps)[number];
 
 type SpecialSource = "None" | "Entire System";
 
-type AudioSource = SpecialSource | Node;
-type AudioSources = SpecialSource | Node[];
+type AudioSource = SpecialSource | VenmicNode;
+type AudioSources = SpecialSource | VenmicNode[];
 
 interface AudioItem {
     name: string;
@@ -408,7 +408,7 @@ function StreamSettingsUi({
                                 a much sharper and clearer image.
                             </Paragraph>
                         </div>
-                        {isWindows && (
+                        {(isWindows || isMac) && (
                             <FormSwitch
                                 title="Stream With Audio"
                                 hideBorder
@@ -470,7 +470,7 @@ function mapToAudioItem(node: AudioSource, granularSelect?: boolean, deviceSelec
     }
 
     let granularName = name;
-    const granularProps: Node = { [prop]: name };
+    const granularProps: VenmicNode = { [prop]: name };
 
     const append = (name: string, brackets: string) => {
         const value = node[name];
@@ -492,7 +492,7 @@ function mapToAudioItem(node: AudioSource, granularSelect?: boolean, deviceSelec
     return items;
 }
 
-function hasMatchingProps(value: Node, other: Node) {
+function hasMatchingProps(value: VenmicNode, other: VenmicNode) {
     const keys = Object.keys(value);
     return keys.length === Object.keys(other).length && keys.every(key => value[key] === other[key]);
 }

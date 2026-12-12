@@ -16,11 +16,7 @@ export function modelStorageFailure(engine: string, folder: string, error: unkno
         case "EACCES":
         case "EPERM":
         case "EROFS":
-            return new ModelStorageError(
-                engine,
-                folder,
-                "Windows no permite escribir en esta ruta. Revisa los permisos."
-            );
+            return new ModelStorageError(engine, folder, "No se pudo escribir en esta ruta. Revisa los permisos.");
         case "ENOSPC":
         case "EDQUOT":
             return new ModelStorageError(

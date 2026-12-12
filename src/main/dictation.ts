@@ -10,6 +10,10 @@ import { app, BrowserWindow, globalShortcut, Notification, powerMonitor } from "
 import {
     DEFAULT_OLLAMA_MODEL,
     DEFAULT_SHORTCUT,
+    MAC_ALTERNATE_SHORTCUT,
+    MAC_DEFAULT_SHORTCUT,
+    MAC_SHORTCUT_MODIFIERS,
+    SHORTCUT_MODIFIERS,
     DictationLanguage,
     DictationPreferences,
     ModelOperation,
@@ -46,6 +50,7 @@ import {
     detectedOllamaModels,
     detectedOllamaLocation,
     ollamaMutation,
+    prepareOllamaRuntime,
     stopOllama
 } from "./managedOllama";
 import { ModelStorageError } from "./modelStorage";
@@ -55,6 +60,8 @@ import { showWindow } from "./utils/showWindow";
 
 let maintenance: AbortController | undefined;
 const defaultModel = "parakeet_v3";
+const isMac = process.platform === "darwin";
+const defaultShortcut = isMac ? MAC_DEFAULT_SHORTCUT : DEFAULT_SHORTCUT;
 let engine: Awaited<ReturnType<typeof openHexEngine>> | undefined;
 let selectedModel: string | undefined;
 let job: AbortController | undefined;
@@ -65,15 +72,17 @@ function preferences(): DictationPreferences {
         source: "es",
         hexModel: "",
         ollamaModel: DEFAULT_OLLAMA_MODEL,
-        accelerator: DEFAULT_SHORTCUT,
+        accelerator: defaultShortcut,
         ...State.store.dictation
     };
 }
 let activeOptions: DictationPreferences | undefined;
 let shortcut = "";
+let alternateShortcut = "";
 let dictationNotice: Notification | undefined;
 app.on("before-quit", () => {
     maintenance?.abort();
+    closeEngine();
     stopOllama();
 });
 const listeners = new Set<() => void>();
@@ -203,14 +212,33 @@ export function toggleDictation() {
 }
 
 export function initDictation(win: BrowserWindow) {
-    if (process.platform !== "win32") return;
+    const { platform } = process;
+    if (platform !== "win32" && platform !== "darwin") return;
     configureOllama({
-        executable: join(engineResources(), "ollama", "ollama.exe"),
+        executable: join(engineResources(), "ollama", platform === "win32" ? "ollama.exe" : "ollama"),
         models: join(DATA_DIR, "Ollama", "models"),
-        external: process.env.OLLAMA_MODELS || join(app.getPath("home"), ".ollama", "models")
+        external: process.env.OLLAMA_MODELS || join(app.getPath("home"), ".ollama", "models"),
+        ...(isMac && {
+            installedRuntime: join(DATA_DIR, "Ollama", "runtime"),
+            externalExecutables: [
+                "/Applications/Ollama.app/Contents/Resources/ollama",
+                join(app.getPath("home"), "Applications", "Ollama.app", "Contents", "Resources", "ollama"),
+                "/opt/homebrew/bin/ollama",
+                "/usr/local/bin/ollama"
+            ]
+        })
     });
     initDictationHud(win, stopDictation);
-    if (!registerShortcut(preferences().accelerator)) registerShortcut("Control+Alt+F9");
+    if (isMac && !State.store.macDictationShortcutMigrated) {
+        const saved = State.store.dictation;
+        if (saved?.accelerator === DEFAULT_SHORTCUT) {
+            State.store.dictation = { ...saved, accelerator: defaultShortcut };
+        }
+        State.store.macDictationShortcutMigrated = true;
+    }
+    if (!registerShortcut(preferences().accelerator) && !registerShortcut(defaultShortcut)) {
+        registerShortcut(isMac ? "Control+Alt+9" : "Control+Alt+F9");
+    }
     const onSuspend = () => stopDictation();
     powerMonitor.on("suspend", onSuspend);
     powerMonitor.on("lock-screen", onSuspend);
@@ -222,7 +250,8 @@ export function initDictation(win: BrowserWindow) {
         dictationNotice?.close();
         closeEngine();
         if (shortcut) globalShortcut.unregister(shortcut);
-        shortcut = "";
+        if (alternateShortcut) globalShortcut.unregister(alternateShortcut);
+        shortcut = alternateShortcut = "";
         powerMonitor.off("suspend", onSuspend);
         powerMonitor.off("lock-screen", onSuspend);
         update({ phase: "idle" });
@@ -317,19 +346,34 @@ handle(IpcDictation.Translate, async (event, text: string) => {
 function registerShortcut(key: string) {
     if (shortcut === key) return true;
     try {
-        if (!globalShortcut.register(key, () => toggleDictation())) return false;
+        if (alternateShortcut !== key && !globalShortcut.register(key, toggleDictation)) return false;
     } catch {
         return false;
     }
     if (shortcut) globalShortcut.unregister(shortcut);
+    if (alternateShortcut && alternateShortcut !== key) globalShortcut.unregister(alternateShortcut);
     shortcut = key;
+    alternateShortcut = "";
+    if (isMac && key === MAC_DEFAULT_SHORTCUT && globalShortcut.register(MAC_ALTERNATE_SHORTCUT, toggleDictation)) {
+        alternateShortcut = MAC_ALTERNATE_SHORTCUT;
+    }
     return true;
+}
+
+function isValidShortcut(accelerator: string) {
+    const split = accelerator.lastIndexOf("+");
+    const modifiers = isMac ? MAC_SHORTCUT_MODIFIERS : SHORTCUT_MODIFIERS;
+    return (
+        split > 0 &&
+        modifiers.includes(accelerator.slice(0, split)) &&
+        /^(F(?:[1-9]|1[0-2])|[A-Z0-9])$/.test(accelerator.slice(split + 1))
+    );
 }
 
 handle(IpcDictation.GetPreferences, event => {
     if (event.sender !== mainWin?.webContents || event.senderFrame !== event.sender.mainFrame)
         throw new Error("Ventana inválida.");
-    return { preferences: preferences(), shortcut };
+    return { preferences: preferences(), shortcut, alternateShortcut };
 });
 
 handle(IpcDictation.Models, async event => {
@@ -359,7 +403,7 @@ handle(IpcDictation.SavePreferences, async (event, next: DictationPreferences) =
         typeof next.ollamaModel !== "string" ||
         !/^[a-zA-Z0-9._/:-]{1,180}$/.test(next.ollamaModel) ||
         typeof next.accelerator !== "string" ||
-        !/^(Control(?:\+Alt)?(?:\+Shift)?|Alt(?:\+Shift)?)\+(F(?:[1-9]|1[0-2])|[A-Z0-9])$/.test(next.accelerator)
+        !isValidShortcut(next.accelerator)
     ) {
         return "Revisa los idiomas, los modelos y el atajo.";
     }
@@ -453,22 +497,33 @@ handle(IpcDictation.ModelCancel, event => {
 });
 handle(IpcDictation.ChatTranslationModels, async event => {
     checkSettingsSender(event);
-    const [installed, detected] = await Promise.all([
-        listOllamaModels().catch(() => []),
-        detectedOllamaModels()
-    ]);
+    const [installed, detected] = await Promise.all([listOllamaModels().catch(() => []), detectedOllamaModels()]);
     return [...new Set([...installed, ...detected])].sort();
 });
 
 let chatTranslationBusy = false;
 handle(IpcDictation.TranslateChat, async (event, text: string, target: DictationLanguage, model: string) => {
     checkSettingsSender(event);
-    if (chatTranslationBusy || typeof text !== "string" || !text.trim() || text.length > MAX_TRANSCRIPT_LENGTH ||
-        typeof target !== "string" || !Object.hasOwn(LANGUAGES, target) || typeof model !== "string" || model.length > 180)
+    if (
+        chatTranslationBusy ||
+        typeof text !== "string" ||
+        !text.trim() ||
+        text.length > MAX_TRANSCRIPT_LENGTH ||
+        typeof target !== "string" ||
+        !Object.hasOwn(LANGUAGES, target) ||
+        typeof model !== "string" ||
+        model.length > 180
+    )
         throw new Error("Local chat translation unavailable.");
     chatTranslationBusy = true;
     try {
-        return await translateLocal(text, target, AbortSignal.timeout(90_000), () => {}, model || preferences().ollamaModel);
+        return await translateLocal(
+            text,
+            target,
+            AbortSignal.timeout(90_000),
+            () => {},
+            model || preferences().ollamaModel
+        );
     } finally {
         chatTranslationBusy = false;
     }
@@ -483,7 +538,7 @@ handle(IpcDictation.ModelAction, async (event, data: ModelOperation) => {
         typeof data.model !== "string" ||
         data.model.length > 180 ||
         !["hex", "ollama"].includes(data.engine) ||
-        !["pull", "delete", "test"].includes(data.action)
+        !["pull", "delete", "test", "prepare"].includes(data.action)
     )
         return { error: "Acción inválida." };
     const controller = (maintenance = new AbortController());
@@ -495,8 +550,22 @@ handle(IpcDictation.ModelAction, async (event, data: ModelOperation) => {
         event.sender.send(IpcDictation.ModelProgress, text);
     };
     try {
-        if (data.engine === "hex")
+        if (data.engine === "hex") {
+            if (data.action === "prepare") return { error: "Acción inválida." };
             return { result: await changeHexModel(data.action, data.model, signal, progress, preferences().source) };
+        }
+
+        if (data.action === "prepare") {
+            progress("Comprobando Ollama…");
+            await prepareOllamaRuntime(signal, progress);
+            const installed = await listOllamaModels(signal);
+            const detected = await detectedOllamaModels();
+            signal.throwIfAborted();
+            if (!installed.includes(DEFAULT_OLLAMA_MODEL) && !detected.includes(DEFAULT_OLLAMA_MODEL)) {
+                await ollamaMutation("pull", DEFAULT_OLLAMA_MODEL, signal, progress);
+            }
+            return { result: "Ollama y el modelo recomendado están listos." };
+        }
 
         if (data.action === "test") {
             if (
@@ -509,6 +578,7 @@ handle(IpcDictation.ModelAction, async (event, data: ModelOperation) => {
                 return { error: "Escribe un texto de prueba y elige el idioma." };
             return { result: await translateLocal(data.sample, data.target, signal, progress, data.model) };
         }
+        if (data.action === "pull") await prepareOllamaRuntime(signal, progress);
         await ollamaMutation(data.action, data.model, signal, progress);
         return { result: data.action === "delete" ? "Modelo eliminado de Transcord." : "Modelo descargado." };
     } catch (error) {

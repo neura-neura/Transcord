@@ -153,11 +153,17 @@ function isMainWindowSender(event: IpcMainInvokeEvent) {
 }
 
 handle(IpcEvents.SET_TASKBAR_VOICE, (event, state: unknown) => {
-    if (process.platform === "win32" && isMainWindowSender(event)) setTaskbarVoice(state);
+    if ((process.platform === "win32" || process.platform === "darwin") && isMainWindowSender(event))
+        setTaskbarVoice(state);
 });
 
 handle(IpcEvents.SET_TRAY_MESSAGE_FLASH, (event, enabled: unknown) => {
-    if (process.platform !== "win32" || !isMainWindowSender(event) || typeof enabled !== "boolean") return;
+    if (
+        (process.platform !== "win32" && process.platform !== "darwin") ||
+        !isMainWindowSender(event) ||
+        typeof enabled !== "boolean"
+    )
+        return;
     if (!enabled || !mainWin.isFocused()) setTrayMessageFlash(enabled);
 });
 

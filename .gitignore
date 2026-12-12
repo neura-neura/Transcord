@@ -9,3 +9,4 @@ node_modules
 /vendor/ollama/ollama.exe
 /vendor/ollama/lib/
 /vendor/vencord/runtime/
+/vendor/macos/
