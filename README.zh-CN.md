@@ -6,7 +6,7 @@
 
 <p align="center">在 Windows 和 macOS 上为 Discord 提供本地语音听写和可选翻译。</p>
 
-[English](README.md)
+[English](README.md) · [Español](README.es.md) · **简体中文**
 
 Transcord 让你打开一个 Discord 聊天后，切到其他应用，再用语音回复。它集成了 [Vesktop](https://github.com/Vencord/Vesktop) 和 [Vencord](https://github.com/Vendicated/Vencord)，使用 [Hex](https://github.com/anomalyco/hex) 做语音识别，并可通过 [Ollama](https://github.com/ollama/ollama) 在本地翻译。
 

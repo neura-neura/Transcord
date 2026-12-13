@@ -6,7 +6,7 @@
 
 <p align="center">Local voice dictation and optional translation for Discord on Windows and macOS.</p>
 
-[简体中文](README.zh-CN.md)
+**English** · [Español](README.es.md) · [简体中文](README.zh-CN.md)
 
 Transcord lets you leave a Discord chat open, switch to another app, and reply by speaking. It brings together [Vesktop](https://github.com/Vencord/Vesktop), [Vencord](https://github.com/Vendicated/Vencord), [Hex](https://github.com/anomalyco/hex) for speech recognition, and [Ollama](https://github.com/ollama/ollama) for optional local translation.
 
