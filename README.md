@@ -1,84 +1,79 @@
 <p align="center">
-  <img src="build/icon.svg" alt="Transcord logo" width="144">
+  <img src="build/icon.svg" alt="Transcord logo" width="128">
 </p>
 
 <h1 align="center">Transcord</h1>
 
 <p align="center">Local voice dictation and optional translation for Discord on Windows and macOS.</p>
 
-This is a personal-use project I built for a specific workflow: leave a Discord conversation open, switch to another app, and reply by speaking without switching back. That may be too specific to be useful to most people. If you also dictate replies while doing something else, it might be useful to you.
+[简体中文](README.zh-CN.md)
 
-Transcord combines [Vesktop](https://github.com/Vencord/Vesktop) and its [Vencord](https://github.com/Vendicated/Vencord) plugins with [Hex](https://github.com/anomalyco/hex) for local speech recognition and optional [Ollama](https://github.com/ollama/ollama) translation. I wanted to keep the Discord client and plugins I already used, while managing dictation, translation, models, and the shortcut from one app.
+Transcord lets you leave a Discord chat open, switch to another app, and reply by speaking. It brings together [Vesktop](https://github.com/Vencord/Vesktop), [Vencord](https://github.com/Vendicated/Vencord), [Hex](https://github.com/anomalyco/hex) for speech recognition, and [Ollama](https://github.com/ollama/ollama) for optional local translation.
 
-## Install and try it
+## 1. Install Transcord and sign in
 
-1. Download the **Windows x64 installer** or the **macOS Apple Silicon DMG** from [Releases](https://github.com/neura-neura/Transcord/releases). The Mac build requires macOS 15 or later and uses an ad-hoc signature. The Windows installer is unsigned.
-2. Open the app and sign in to Discord. Both builds include Vencord and Hex. Windows includes Ollama and macOS detects or installs it when you choose **Set up local translation**.
-3. In **User Settings → Dictation and translation**, choose the source language, recognition model, and pause before sending. Translation is optional. Use **Model library** to check what's available or download a model.
-4. Open the conversation you want and press **Ctrl + Shift + F9** on Windows or **Command + Shift + 9** on macOS. You can then minimize the app or switch to another window. Press the same shortcut to stop or restart dictation.
+Open the [latest release](https://github.com/neura-neura/Transcord/releases/latest) and find your download under **Assets**.
 
-The shortcut only starts in an open conversation you can write in. If there isn't one, the microphone stays off. Changing chats or stopping dictation discards the pending phrase. Long speech is processed in pieces, but the app waits for the full configured silence before translating or sending.
+| Platform | Download | What to do |
+| --- | --- | --- |
+| Windows x64 | `Transcord-Setup-…-x64.exe` | Run the unsigned installer and open Transcord. |
+| Apple Silicon Mac, macOS 15 or later | `Transcord-macOS-arm64.dmg` | Open the DMG, drag Transcord into **Applications**, and launch it there. For the ad-hoc signed build, see [macOS first-launch instructions](TRANSCORD.md#macos). |
 
-See [the macOS build and installation instructions](TRANSCORD.md#macos) for first-launch details.
+When the first-run screen appears, leave **Discord Branch** on **stable**. If you’re starting fresh, leave **Import Settings** unchecked. **Start with System**, **Rich Presence**, and **Minimise to Tray** are personal preferences. Click **Submit**, then sign in to Discord as usual.
 
-## What you can configure
+<img src="docs/screenshots/setup-first-launch.png" alt="First-run screen with stable selected and the Submit button in the lower-right corner" width="520">
 
-- **Dictation and sending:** Pick a supported language, including Mandarin Chinese, and a compatible Hex model. Change the global shortcut and silence interval. A completed phrase is sent automatically to the pinned chat.
-- **Local translation:** Choose a target language and an Ollama model. The floating window previews the translation as it arrives. Speech recognition and translation run on your machine; sent messages still go through Discord.
-- **Floating window:** See who will receive the message, whether the app is listening, translating, or sending, and an optional preview of messages from that chat. New words fade in, filled blocks clear in place, and the mouse wheel lets you reread earlier blocks. A character counter appears near Discord's limit. Oversized messages are held instead of sent or split.
-- **Model library:** Filter Hex models by supported language and download status. Download, test, or delete models managed by the app. Existing models detected from Hex or Ollama can be used in place. Test an Ollama translation from the library without sending anything to Discord.
-- **Advanced Hex settings:** Browse and edit the settings exposed by Hex for your platform. Settings that apply to the standalone Hex client don't change the Discord workflow. The app keeps its own profile separate from Vesktop, Hex, and Ollama.
+## 2. Set up your microphone and try dictation
 
-## Optional plugins
+1. Click the gear by your Discord username, open **Voice & Video**, and select the microphone you want under **Input Device**. Allow microphone access when your system asks.
+2. In **User Settings → Dictation and translation**, choose the language you’ll speak and leave **Dictation model** on **Automatic** to start. If you prefer to download a model first, open **Model library → Hex** and choose one that supports your language. Mandarin Chinese is available.
+3. Set **Pause before sending** and click **Save changes** at the bottom. Leave translation off for your first test so you can check the microphone and transcription on their own.
+4. Open a chat where you can send messages. Pick a test conversation because Transcord sends the finished phrase after the configured pause. Press **Ctrl + Shift + F9** on Windows or **Command + Shift + 9** on macOS, speak a short phrase, then pause. Press the same shortcut again to stop dictation.
 
-Open **User Settings → Vencord → Plugins → Repositorio de plugins** and import the [Transcord plugin repository](https://github.com/neura-neura/transcord-plugins). After Transcord restarts, enable or configure the plugins from the list.
+![Dictation settings showing the spoken language, Hex model, and optional translation controls](docs/screenshots/dictation-settings.png)
 
-- **TaskbarPresence** can show your voice status and flash on new message notifications. The voice indicator appears on the Windows taskbar or in the macOS Dock and menu bar. Each option has its own toggle.
-- The **Translate** fork adds local Ollama support and optional automatic incoming translation. Open Translate next to the message box to enable **Automatically translate incoming messages**. The selected provider processes eligible new messages from other people in the open chat. Translations appear below the original messages. The installer includes official Vencord Translate, and importing the repository loads the fork under the same entry.
+Want to follow the transcript while using another app? Turn on the **Floating window** in Dictation and translation and save. The window can show the recipient, live transcript, and translation preview.
 
-Discord [prohibits automating ordinary user accounts outside its bot API](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots). This project sends dictated messages using the signed-in Discord client.
+<img src="docs/screenshots/floating-translating.png" alt="Floating dictation window showing a translation and the pinned chat" width="350">
 
-## Screenshots
+## 3. Add local translation if you want it
 
-The examples use sample conversations and model data.
+1. In **Dictation and translation**, click **Set up local translation** if it’s offered. Windows already includes the Ollama runtime. On macOS, setup detects Ollama or installs it when needed.
+2. Open **Model library → Ollama** to use a detected model or download one. You can start with `kaelri/hy-mt2:1.8b-q8_0`. Open the model’s **Try** controls to test a translation without sending a Discord message.
+3. Back in **Dictation and translation**, choose the target language and Ollama model, then click **Save changes**. This applies to messages you dictate. For incoming messages, use the Translate plugin below.
 
-### Startup
+![Ollama model library with model selection and a local translation test](docs/screenshots/ollama-library.png)
 
-<img src="docs/screenshots/startup.png" alt="Transcord startup screen with the green TC logo" width="260">
+## 4. Import the plugin repository
 
-### Floating window
+1. Open **User Settings → Vencord Settings → Plugins**.
+2. Find **Repositorio de plugins** and paste this URL into the repository field.
 
-<p>
-  <img src="docs/screenshots/floating-listening.png" alt="Floating dictation window showing the pinned recipient, listening state, and provisional transcript" width="350">
-  <img src="docs/screenshots/floating-translating.png" alt="Floating dictation window showing live Mandarin translation, incoming message, and remaining character count" width="350">
-</p>
+   ```text
+   https://github.com/neura-neura/transcord-plugins
+   ```
 
-### Dictation and translation
+3. Click **Importar desde GitHub**. Check the repository address in the confirmation, then click **Importar**. Transcord restarts to load the selected commit.
 
-![Dictation and local translation settings, with compatible model selection](docs/screenshots/dictation-settings.png)
+![Plugins tab showing the Transcord repository URL and the Importar desde GitHub button](docs/screenshots/setup-import-plugins.png)
 
-![Silence interval, global shortcut, floating window and animation settings](docs/screenshots/shortcut-and-overlay.png)
+The plugin screenshots use example data. Spanish labels are shown as they appear in the current importer.
 
-### Model library
+## 5. Enable and configure the plugins
 
-![Hex model library showing installed, detected and downloadable models](docs/screenshots/hex-library.png)
+After the restart, return to **Plugins**. Search for **TaskbarPresence** or **Translate**, then turn on the switch beside each plugin you want. Click its gear to open the plugin settings. If Vencord prompts you to reload, accept the prompt.
 
-![Ollama model library with model downloads and a local translation test](docs/screenshots/ollama-library.png)
+![TaskbarPresence and the Transcord Translate fork with their settings gears and enabled switches](docs/screenshots/setup-enable-plugins.png)
 
-### Advanced Hex settings
+- **TaskbarPresence** has separate switches for the voice indicator and message alerts. On Windows, voice status appears on the taskbar and message alerts blink the tray icon beside the clock, sometimes under the hidden-icons arrow. On macOS, voice status appears in the Dock and menu bar, and message alerts can flash the menu bar icon and bounce the Dock icon.
+- **Translate** appears under the same name as Vencord’s bundled plugin. After import, look for **Transcord fork by @neura-neura** in its description. Open the Translate control beside the message box, choose **Ollama (local)** and a model, and turn on **Automatically translate incoming messages** if you’d like translations below new messages in the open chat. The switch starts off. The selected provider processes the text of eligible messages.
 
-![Searchable Hex settings and a selected editable setting](docs/screenshots/advanced-hex.png)
+To update an imported bundle, click **Buscar cambios** and confirm. **Restaurar plugins integrados** returns to the built-in plugin list.
 
-## Build from source
+## Build and learn more
 
-On Windows x64, install Git and Node.js 22 or later, then run:
+- [Windows and macOS build instructions, storage paths, and advanced settings](TRANSCORD.md)
+- [Transcord plugin repository and plugin build instructions](https://github.com/neura-neura/transcord-plugins)
+- [Discord’s policy on automated user accounts](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots). Transcord sends dictated messages through the signed-in Discord client.
 
-```powershell
-git clone https://github.com/neura-neura/Transcord.git
-cd Transcord
-powershell -ExecutionPolicy Bypass -File scripts/build-transcord.ps1
-```
-
-The script checks the official engine downloads and builds the installer in `dist/transcord` with a pinned Vencord revision. Model weights and installers are stored outside Git. See [the implementation notes](TRANSCORD.md) for storage, plugin builds, and the Windows integration.
-
-Transcord retains Vesktop's [GPL-3.0-or-later license](LICENSE). Bundled engine licenses and notices are under [vendor](vendor).
+Transcord retains Vesktop’s [GPL-3.0-or-later license](LICENSE). Bundled engine licenses and notices are under [vendor](vendor).
