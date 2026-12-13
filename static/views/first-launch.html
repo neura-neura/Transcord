@@ -110,11 +110,11 @@
 
 <body>
     <h1>Transcord</h1>
-    <p lang="es">Abre un chat y pulsa <strong>Ctrl + Mayús + F9</strong> para dictar. Transcord enviará cada frase tras una pausa, incluso si minimizas la ventana. Pulsa el atajo otra vez para detener el micrófono.</p>
+    <p data-text>Open a chat and use the dictation shortcut to speak. Transcord sends each phrase after a pause. Use the shortcut again to stop.</p>
 
     <form>
         <label>
-            <h2>Discord Branch</h2>
+            <h2 data-text>Discord Branch</h2>
             <select name="discordBranch">
                 <option value="stable">stable</option>
                 <option value="canary">canary</option>
@@ -124,43 +124,49 @@
 
         <label>
             <div>
-                <h2>Start with System</h2>
-                <span>Automatically open Transcord when your computer starts</span>
+                <h2 data-text>Start with System</h2>
+                <span data-text>Automatically open Transcord when your computer starts</span>
             </div>
             <input type="checkbox" name="autoStart" />
         </label>
 
         <label>
             <div>
-                <h2>Rich Presence</h2>
-                <span>Enable Rich presence (game activity)</span>
+                <h2 data-text>Rich Presence</h2>
+                <span data-text>Show game activity on Discord</span>
             </div>
             <input type="checkbox" name="richPresence" checked />
         </label>
 
         <label>
             <div>
-                <h2>Import Settings</h2>
-                <span>Import Settings from existing Vencord install (if found)</span>
+                <h2 data-text>Import Settings</h2>
+                <span data-text>Import settings from an existing Vencord installation</span>
             </div>
             <input type="checkbox" name="importSettings" />
         </label>
 
         <label>
             <div>
-                <h2>Minimise to Tray</h2>
-                <span>Minimise to Tray when closing</span>
+                <h2 data-text>Minimize to Tray</h2>
+                <span data-text>Minimize to the tray when closing the window</span>
             </div>
             <input type="checkbox" name="minimizeToTray" checked />
         </label>
     </form>
     <div id="buttons">
-        <button id="cancel">Quit</button>
-        <button id="submit">Submit</button>
+        <button id="cancel" data-text>Quit</button>
+        <button id="submit" data-text>Continue</button>
     </div>
 </body>
 
 <script>
+    const params = new URLSearchParams(location.search);
+    document.documentElement.lang = params.get("locale") || "en";
+    const labels = JSON.parse(params.get("strings") || "[]");
+    document.querySelectorAll("[data-text]").forEach((element, index) => {
+        if (typeof labels[index] === "string") element.textContent = labels[index];
+    });
     cancel.onclick = () => console.info("cancel");
     submit.onclick = e => {
         const form = document.querySelector("form");

@@ -1,0 +1,449 @@
+diff --git a/src/plugins/translate/TranslateIcon.tsx b/src/plugins/translate/TranslateIcon.tsx
+index 5f84462..c7b8741 100644
+--- a/src/plugins/translate/TranslateIcon.tsx
++++ b/src/plugins/translate/TranslateIcon.tsx
+@@ -16,6 +16,7 @@
+  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
++import { useTcText } from "@utils/TranscordLocalization";
+ import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
+ import { ConfirmModal } from "@components/ConfirmModal";
+ import { TooltipContainer } from "@components/TooltipContainer";
+@@ -44,16 +45,17 @@ export const TranslateIcon: IconComponent = ({ height = 20, width = 20, classNam
+ export let setShouldShowTranslateEnabledTooltip: undefined | ((show: boolean) => void);
+ 
+ function AutoTranslateConfirmModal(props: RenderModalProps) {
++    const t = useTcText();
+     const s = settings.use(["dismissedAutoTranslateAlert"]);
+ 
+     return (
+         <ConfirmModal
+             {...props}
+-            title="Vencord Auto-Translate Enabled"
+-            subtitle="You just enabled Auto Translate! Any message will automatically be translated before being sent."
+-            confirmText="Disable Auto-Translate"
++            title={t("Vencord Auto-Translate Enabled")}
++            subtitle={t("You just enabled Auto Translate! Any message will automatically be translated before being sent.")}
++            confirmText={t("Disable Auto-Translate")}
+             onConfirm={() => settings.store.autoTranslate = false}
+-            cancelText="Got it"
++            cancelText={t("Got it")}
+             variant="primary"
+             checkboxProps={{
+                 checked: s.dismissedAutoTranslateAlert === true,
+@@ -64,6 +66,7 @@ function AutoTranslateConfirmModal(props: RenderModalProps) {
+ }
+ 
+ export const TranslateChatBarIcon: ChatBarButtonFactory = ({ isMainChat }) => {
++    const t = useTcText();
+     const { autoTranslate } = settings.use(["autoTranslate"]);
+ 
+     const [shouldShowTranslateEnabledTooltip, setter] = useState(false);
+@@ -83,7 +86,7 @@ export const TranslateChatBarIcon: ChatBarButtonFactory = ({ isMainChat }) => {
+ 
+     const button = (
+         <ChatBarButton
+-            tooltip="Open Translate Modal"
++            tooltip={t("Open Translate Modal")}
+             onClick={e => {
+                 if (e.shiftKey) return toggle();
+                 else openTranslateModal();
+@@ -99,7 +102,7 @@ export const TranslateChatBarIcon: ChatBarButtonFactory = ({ isMainChat }) => {
+ 
+     if (shouldShowTranslateEnabledTooltip && settings.store.showAutoTranslateTooltip)
+         return (
+-            <TooltipContainer text="Auto Translate Enabled" forceOpen>
++            <TooltipContainer text={t("Auto Translate Enabled")} forceOpen>
+                 {button}
+             </TooltipContainer>
+         );
+diff --git a/src/plugins/translate/TranslateModal.tsx b/src/plugins/translate/TranslateModal.tsx
+index 66c3c44..f3607db 100644
+--- a/src/plugins/translate/TranslateModal.tsx
++++ b/src/plugins/translate/TranslateModal.tsx
+@@ -16,12 +16,13 @@
+  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
++import { useTcText } from "@utils/TranscordLocalization";
+ import { Divider } from "@components/Divider";
+ import { FormSwitch } from "@components/FormSwitch";
+ import { Heading } from "@components/Heading";
+ import { Margins } from "@components/margins";
+ import { RenderModalProps } from "@vencord/discord-types";
+-import { Modal, openModal, SearchableSelect, useMemo } from "@webpack/common";
++import { Modal, openModal, SearchableSelect } from "@webpack/common";
+ 
+ import { OllamaModelSelect } from "./ollama";
+ import { settings } from "./settings";
+@@ -30,19 +31,13 @@ import { getLanguages } from "./utils";
+ const LanguageSettingKeys = ["receivedInput", "receivedOutput", "sentInput", "sentOutput"] as const;
+ 
+ function LanguageSelect({ settingsKey, includeAuto }: { settingsKey: typeof LanguageSettingKeys[number]; includeAuto: boolean; }) {
++    const t = useTcText();
+     const values = settings.use([settingsKey, "service"]);
+     const currentValue = values[settingsKey];
+     const isOllama = values.service === "ollama";
+ 
+-    const options = useMemo(
+-        () => {
+-            const options = Object.entries(getLanguages()).map(([value, label]) => ({ value, label }));
+-            if (!includeAuto)
+-                options.shift();
+-
+-            return options;
+-        }, [values.service, includeAuto]
+-    );
++    const options = Object.entries(getLanguages()).map(([value, label]) => ({ value, label: t(label) }));
++    if (!includeAuto) options.shift();
+ 
+     if (isOllama && settingsKey.endsWith("Input")) return null;
+ 
+@@ -55,7 +50,7 @@ function LanguageSelect({ settingsKey, includeAuto }: { settingsKey: typeof Lang
+             <SearchableSelect
+                 options={options}
+                 value={options.find(o => o.value === currentValue)?.value}
+-                placeholder="Select a language"
++                placeholder={t("Select a language")}
+                 maxVisibleItems={5}
+                 closeOnSelect={true}
+                 onChange={v => settings.store[settingsKey] = v}
+@@ -65,11 +60,12 @@ function LanguageSelect({ settingsKey, includeAuto }: { settingsKey: typeof Lang
+ }
+ 
+ function AutoTranslateToggle() {
++    const t = useTcText();
+     const value = settings.use(["autoTranslate"]).autoTranslate;
+ 
+     return (
+         <FormSwitch
+-            title="Translate my messages before sending"
++            title={t("Translate my messages before sending")}
+             description={settings.def.autoTranslate.description}
+             value={value}
+             onChange={v => settings.store.autoTranslate = v}
+@@ -80,11 +76,12 @@ function AutoTranslateToggle() {
+ 
+ 
+ function IncomingTranslateToggle() {
++    const t = useTcText();
+     const { autoTranslateReceived } = settings.use(["autoTranslateReceived"]);
+     return (
+         <FormSwitch
+-            title="Automatically translate incoming messages"
+-            description="Uses the selected provider to translate new messages from other people in the open chat."
++            title={t("Automatically translate incoming messages")}
++            description={t("Uses the selected provider to translate new messages from other people in the open chat.")}
+             value={autoTranslateReceived}
+             onChange={value => settings.store.autoTranslateReceived = value}
+             hideBorder
+@@ -93,11 +90,12 @@ function IncomingTranslateToggle() {
+ }
+ 
+ function OwnTranslateToggle() {
++    const t = useTcText();
+     const { autoTranslateOwn } = settings.use(["autoTranslateOwn"]);
+     return (
+         <FormSwitch
+-            title="Show translations of my sent messages"
+-            description="Shows a translation below your message using the incoming target language. Recipients see what you sent."
++            title={t("Show translations of my sent messages")}
++            description={t("Shows a translation below your message using the incoming target language. Recipients see what you sent.")}
+             value={autoTranslateOwn}
+             onChange={value => settings.store.autoTranslateOwn = value}
+             hideBorder
+@@ -106,10 +104,11 @@ function OwnTranslateToggle() {
+ }
+ 
+ function TranslateModal({ rootProps }: { rootProps: RenderModalProps; }) {
++    const t = useTcText();
+     return (
+         <Modal
+             {...rootProps}
+-            title="Translate"
++            title={t("Translate")}
+         >
+             <OllamaModelSelect />
+             {LanguageSettingKeys.map(s => (
+diff --git a/src/plugins/translate/TranslationAccessory.tsx b/src/plugins/translate/TranslationAccessory.tsx
+index 718fe0d..315106c 100644
+--- a/src/plugins/translate/TranslationAccessory.tsx
++++ b/src/plugins/translate/TranslationAccessory.tsx
+@@ -16,10 +16,12 @@
+  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
++import { tcText, useTcText } from "@utils/TranscordLocalization";
+ import { Message } from "@vencord/discord-types";
+ import { Parser, useEffect, useState } from "@webpack/common";
+ 
+-import { useIncomingTranslation } from "./incoming";import { TranslateIcon } from "./TranslateIcon";
++import { useIncomingTranslation } from "./incoming";
++import { TranslateIcon } from "./TranslateIcon";
+ import { cl, TranslationValue } from "./utils";
+ 
+ interface TranslationSetter {
+@@ -43,12 +45,13 @@ function Dismiss({ onDismiss }: { onDismiss: () => void; }) {
+             onClick={onDismiss}
+             className={cl("dismiss")}
+         >
+-            Dismiss
++            {tcText("Dismiss")}
+         </button>
+     );
+ }
+ 
+ export function TranslationAccessory({ message }: { message: Message; }) {
++    const t = useTcText();
+     const automatic = useIncomingTranslation(message.id, message.content, message.author?.id ?? "");
+     const [manual, setTranslation] = useState<TranslationValue | null>();
+     const translation = manual === undefined ? automatic : manual;
+@@ -73,7 +76,7 @@ export function TranslationAccessory({ message }: { message: Message; }) {
+             <TranslateIcon width={16} height={16} className={cl("accessory-icon")} />
+             {translation.local ? translation.text : Parser.parse(translation.text)}
+             <br />
+-            ({translation.local ? "translated locally" : "translated from " + translation.sourceLanguage} - <Dismiss onDismiss={() => setTranslation(null)} />)
++            ({translation.local ? t("translated locally") : t("translated from {language}", { language: translation.sourceLanguage })} - <Dismiss onDismiss={() => setTranslation(null)} />)
+         </span>
+     );
+ }
+diff --git a/src/plugins/translate/composerFallback.ts b/src/plugins/translate/composerFallback.ts
+index 0458058..eac85b5 100644
+--- a/src/plugins/translate/composerFallback.ts
++++ b/src/plugins/translate/composerFallback.ts
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: GPL-3.0-or-later */
+ 
++import { tcText } from "@utils/TranscordLocalization";
+ import { Settings, SettingsStore } from "@api/Settings";
+ 
+ import { openTranslateModal } from "./TranslateModal";
+@@ -15,7 +16,7 @@ function updateButton() {
+     frame = 0;
+     const editor = location.pathname.startsWith("/channels/") && document.querySelector(selector);
+     const form = editor && editor.closest("form");
+-    if (!form || form.querySelector(`[aria-label="${label}"]`) ||
++    if (!form || form.querySelector(`[aria-label="${tcText(label)}"]`) ||
+         Settings.uiElements.chatBarButtons.Translate?.enabled === false) {
+         button?.remove();
+         return;
+@@ -24,7 +25,7 @@ function updateButton() {
+         button = document.createElement("button");
+         button.type = "button";
+         button.className = "vc-trans-composer-fallback";
+-        button.textContent = "Translate";
++        button.textContent = tcText("Translate");
+-        button.title = label;
++        button.title = tcText(label);
+         button.setAttribute("aria-haspopup", "dialog");
+         button.addEventListener("click", openTranslateModal);
+diff --git a/src/plugins/translate/index.tsx b/src/plugins/translate/index.tsx
+index 496496e..56a8576 100644
+--- a/src/plugins/translate/index.tsx
++++ b/src/plugins/translate/index.tsx
+@@ -16,6 +16,7 @@
+  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
++import { tcText } from "@utils/TranscordLocalization";
+ import "./styles.css";
+ 
+ import { findGroupChildrenByChildId, NavContextMenuPatchCallback } from "@api/ContextMenu";
+@@ -42,7 +43,7 @@ const messageCtxPatch: NavContextMenuPatchCallback = (children, { message }: { m
+     group.splice(group.findIndex(c => c?.props?.id === "copy-text") + 1, 0, (
+         <Menu.MenuItem
+             id="vc-trans"
+-            label="Translate"
++            label={tcText("Translate")}
+             icon={TranslateIcon}
+             leadingAccessory={{ type: "icon", icon: TranslateIcon }}
+             action={async () => {
+@@ -67,7 +68,7 @@ let tooltipTimeout: any;
+ 
+ export default definePlugin({
+     name: "Translate",
+-    description: "Transcord fork by @neura-neura. Adds automatic incoming translation and local Ollama support to Translate.",
++    get description() { return tcText("Transcord fork by @neura-neura. Adds automatic incoming translation and local Ollama support to Translate."); },
+     tags: ["Chat", "Utility"],
+     authors: [neuraAuthor, Devs.Ven, Devs.AshtonMemer, Devs.koish1],
+     settings,
+diff --git a/src/plugins/translate/ollama.tsx b/src/plugins/translate/ollama.tsx
+index beea490..f66b733 100644
+--- a/src/plugins/translate/ollama.tsx
++++ b/src/plugins/translate/ollama.tsx
+@@ -1,5 +1,6 @@
+ /* SPDX-License-Identifier: GPL-3.0-or-later */
+ 
++import { tcText, useTcText } from "@utils/TranscordLocalization";
+ import { SearchableSelect, useEffect, useState } from "@webpack/common";
+ 
+ import { settings } from "./settings";
+@@ -28,15 +29,16 @@ export const ollamaLanguages = {
+ 
+ export async function translateWithOllama(text: string, _source: string, target: string) {
+     const local = bridge();
+-    if (!local) throw "Local Ollama is unavailable in this client.";
++    if (!local) throw tcText("Local Ollama is unavailable in this client.");
+     try {
+         return { text: await local.translateChat(text, target, settings.store.ollamaModel), sourceLanguage: "", local: true };
+     } catch {
+-        throw "Ollama could not translate this message. Check the selected model in Transcord's Model Library.";
++        throw tcText("Ollama could not translate this message. Check the selected model in Transcord's Model Library.");
+     }
+ }
+ 
+ export function OllamaModelSelect() {
++    const t = useTcText();
+     const { ollamaModel, service } = settings.use(["ollamaModel", "service"]);
+     const [models, setModels] = useState<string[]>();
+     const [error, setError] = useState(false);
+@@ -55,24 +57,24 @@ export function OllamaModelSelect() {
+ 
+     if (service !== "ollama" || !ollamaAvailable()) return null;
+     const options = [
+-        { value: "", label: "Use the Transcord dictation model" },
++        { value: "", label: t("Use the Transcord dictation model") },
+         ...(models ?? []).map(value => ({ value, label: value }))
+     ];
+     if (ollamaModel && !options.some(option => option.value === ollamaModel))
+-        options.push({ value: ollamaModel, label: ollamaModel + (models ? " (unavailable)" : "") });
++        options.push({ value: ollamaModel, label: ollamaModel + (models ? ` (${t("Unavailable")})` : "") });
+     return (
+         <section style={{ marginBottom: 16 }}>
+-            <label>Ollama translation model</label>
++            <label>{t("Ollama translation model")}</label>
+             <SearchableSelect
+                 options={options}
+                 value={ollamaModel ?? ""}
+-                placeholder="Select an Ollama model"
++                placeholder={t("Select an Ollama model")}
+                 maxVisibleItems={5}
+                 closeOnSelect={true}
+                 onChange={value => settings.store.ollamaModel = value}
+             />
+-            {error && <p role="status">Could not load local models. Check Transcord's Model Library.</p>}
+-            {models?.length === 0 && <p role="status">Download a model in Transcord's Model Library.</p>}
++            {error && <p role="status">{t("Could not load local models. Check Transcord's Model Library.")}</p>}
++            {models?.length === 0 && <p role="status">{t("Download a model in Transcord's Model Library.")}</p>}
+         </section>
+     );
+ }
+diff --git a/src/plugins/translate/settings.tsx b/src/plugins/translate/settings.tsx
+index 19b8206..c019250 100644
+--- a/src/plugins/translate/settings.tsx
++++ b/src/plugins/translate/settings.tsx
+@@ -16,6 +16,7 @@
+  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
++import { tcText } from "@utils/TranscordLocalization";
+ import { definePluginSettings } from "@api/Settings";
+ import { Button } from "@components/Button";
+ import { OptionType } from "@utils/types";
+@@ -26,71 +27,71 @@ import { openTranslateModal } from "./TranslateModal";
+ export const settings = definePluginSettings({
+     receivedInput: {
+         type: OptionType.STRING,
+-        description: "Language incoming messages are translated from",
++        get description() { return tcText("Language incoming messages are translated from"); },
+         default: "auto",
+         hidden: true
+     },
+     receivedOutput: {
+         type: OptionType.STRING,
+-        description: "Language incoming messages are translated to",
++        get description() { return tcText("Language incoming messages are translated to"); },
+         default: "en",
+         hidden: true
+     },
+     sentInput: {
+         type: OptionType.STRING,
+-        description: "Language your messages are translated from",
++        get description() { return tcText("Language your messages are translated from"); },
+         default: "auto",
+         hidden: true
+     },
+     sentOutput: {
+         type: OptionType.STRING,
+-        description: "Language your messages are translated to",
++        get description() { return tcText("Language your messages are translated to"); },
+         default: "en",
+         hidden: true
+     },
+     service: {
+         type: OptionType.SELECT,
+-        description: IS_WEB ? "Translation provider (not available on web)" : "Translation provider",
++        get description() { return IS_WEB ? tcText("Translation provider (not available on web)") : tcText("Translation provider"); },
+         hidden: IS_WEB,
+         options: [
+-            { label: "Google Translate", value: "google", default: true },
+-            { label: "DeepL Free — API key required", value: "deepl" },
+-            { label: "DeepL Pro — API key required", value: "deepl-pro" },
+-            { label: "Kagi Translate — API key required", value: "kagi" },
+-            ...(ollamaAvailable() ? ([{ label: "Ollama (local)", value: "ollama" }] as const) : ([] as const))
++            { get label() { return tcText("Google Translate"); }, value: "google", default: true },
++            { get label() { return tcText("DeepL Free — API key required"); }, value: "deepl" },
++            { get label() { return tcText("DeepL Pro — API key required"); }, value: "deepl-pro" },
++            { get label() { return tcText("Kagi Translate — API key required"); }, value: "kagi" },
++            ...(ollamaAvailable() ? ([{ get label() { return tcText("Ollama (local)"); }, value: "ollama" }] as const) : ([] as const))
+         ] as const,
+         onChange: resetLanguageDefaults
+     },
+     deeplApiKey: {
+         type: OptionType.STRING,
+-        displayName: "DeepL API Key",
+-        description: "Your DeepL API key (from deepl.com/your-account)",
++        get displayName() { return tcText("DeepL API Key"); },
++        get description() { return tcText("Your DeepL API key (from deepl.com/your-account)"); },
+         default: ""
+     },
+     kagiSession: {
+         type: OptionType.STRING,
+-        description: "Your Kagi session token (from kagi.com/settings?p=user_details)",
++        get description() { return tcText("Your Kagi session token (from kagi.com/settings?p=user_details)"); },
+         default: ""
+     },
+     autoTranslate: {
+         type: OptionType.BOOLEAN,
+-        description: "Automatically translate your messages before sending. You can also Shift+click or right-click the translate button to toggle this",
++        get description() { return tcText("Automatically translate your messages before sending. You can also Shift+click or right-click the translate button to toggle this"); },
+         default: false
+     },
+     autoTranslateReceived: {
+         type: OptionType.BOOLEAN,
+-        description: "Translate new messages from other people in the open chat",
++        get description() { return tcText("Translate new messages from other people in the open chat"); },
+         default: false
+     },
+     autoTranslateOwn: {
+         type: OptionType.BOOLEAN,
+-        description: "Show a translation under my own messages after sending",
++        get description() { return tcText("Show a translation under my own messages after sending"); },
+         default: false
+     },
+     ollamaModel: {
+         type: OptionType.STRING,
+         default: "",
+-        description: "Local translation model",
++        get description() { return tcText("Local translation model"); },
+         hidden: true
+     },
+     ollamaModelPicker: {
+@@ -99,14 +100,14 @@ export const settings = definePluginSettings({
+     },
+     showAutoTranslateTooltip: {
+         type: OptionType.BOOLEAN,
+-        description: "Show a tooltip on the chat bar button when a message is auto-translated",
++        get description() { return tcText("Show a tooltip on the chat bar button when a message is auto-translated"); },
+         default: true
+     },
+     manageTranslateSettings: {
+         type: OptionType.COMPONENT,
+         component: () => (
+             <Button onClick={openTranslateModal}>
+-                Customize translation languages & Auto-Translate
++                {tcText("Customize translation languages and automatic translation")}
+             </Button>
+         )
+     }

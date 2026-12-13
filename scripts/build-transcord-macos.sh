@@ -52,6 +52,7 @@ tar -xf "$vencord_archive" -C "$stage"
         git apply "$root/vendor/vencord/$patch.patch"
     done
     cp "$root/vendor/vencord/RepositoryImport.tsx" src/components/settings/tabs/plugins/
+    cp "$root/vendor/vencord/TranscordLocalization.ts" src/utils/
     npx --yes pnpm@12.15.0 install --frozen-lockfile
     VENCORD_HASH="${revision:0:7}" node scripts/build/build.mjs --standalone --disable-updater
     cp dist/vencordDesktop* LICENSE "$stage/runtime/"

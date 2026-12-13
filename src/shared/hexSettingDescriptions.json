@@ -1,0 +1,432 @@
+{
+    "keyboard_model_switching.enabled": {
+        "es": "Labs. Cambia el modelo al cambiar la fuente de entrada del teclado (macOS, Windows y X11).",
+        "zh": "实验功能：键盘输入源切换时更换模型（macOS、Windows 和 X11）。",
+        "hant": "實驗功能：鍵盤輸入源切換時更換模型（macOS、Windows 和 X11）。"
+    },
+    "keyboard_model_switching.mappings": {
+        "es": "Asocia cada ID de fuente de entrada con un modelo y un idioma. Las fuentes sin asignar conservan el modelo (macOS, Windows y X11).",
+        "zh": "为输入源 ID 指定模型和语言。未配置的输入源不会切换模型（macOS、Windows 和 X11）。",
+        "hant": "為輸入源 ID 指定模型和語言。未配置的輸入源不會切換模型（macOS、Windows 和 X11）。"
+    },
+    "release_microphone_while_idle": {
+        "es": "Libera el micrófono entre sesiones de dictado.",
+        "zh": "在两次听写之间释放麦克风。",
+        "hant": "在兩次聽寫之間釋放麥克風。"
+    },
+    "sound_effects": {
+        "es": "Reproduce sonidos al grabar y cuando ocurre un error.",
+        "zh": "播放录制和错误提示音。",
+        "hant": "播放錄制和錯誤提示音。"
+    },
+    "sound_effect_volume": {
+        "es": "Volumen de los avisos de 0 a 1. El valor 0 los silencia.",
+        "zh": "提示音音量，范围为 0 到 1。设为 0 可静音。",
+        "hant": "提示音音量，范圍為 0 到 1。設為 0 可靜音。"
+    },
+    "sound_theme": {
+        "es": "Elige los sonidos de Hex. El tema clásico contiene los sonidos originales y es el predeterminado.",
+        "zh": "选择 Hex 音效。默认使用包含原始音效的经典主题。",
+        "hant": "選擇 Hex 音效。默認使用包含原始音效的經典主題。"
+    },
+    "microphone": {
+        "es": "Selecciona el micrófono por nombre. system-default o none usa la entrada predeterminada del sistema.",
+        "zh": "按名称选择麦克风。system-default 或 none 使用系统默认输入设备。",
+        "hant": "按名稱選擇麥克風。system-default 或 none 使用系統默認輸入設備。"
+    },
+    "avoid_bluetooth_microphone": {
+        "es": "Con la entrada predeterminada, graba con un micrófono integrado o con cable en lugar del micrófono Bluetooth.",
+        "zh": "使用默认输入时，优先使用内置或有线麦克风，避开蓝牙耳机麦克风。",
+        "hant": "使用默認輸入時，優先使用內置或有線麥克風，避開藍牙耳機麥克風。"
+    },
+    "recording_audio_behavior": {
+        "es": "Controla qué ocurre con el resto del audio durante el dictado.",
+        "zh": "设置听写期间其他音频的行为。",
+        "hant": "設置聽寫期間其他音頻的行為。"
+    },
+    "recording_duck_volume": {
+        "es": "Fracción del volumen original cuando se atenúa el audio, de 0 a 1.",
+        "zh": "降低其他音频音量时保留的比例，范围为 0 到 1。",
+        "hant": "降低其他音頻音量時保留的比例，范圍為 0 到 1。"
+    },
+    "pause_browser_media": {
+        "es": "Labs. Pausa también la pestaña del navegador que esté reproduciendo audio durante el dictado (macOS, con la opción de pausa multimedia).",
+        "zh": "实验功能：听写时同时暂停正在播放的浏览器标签页（macOS，需要启用暂停媒体）。",
+        "hant": "實驗功能：聽寫時同時暫停正在播放的瀏覽器標簽頁（macOS，需要啟用暫停媒體）。"
+    },
+    "double_tap_lock": {
+        "es": "Pulsa dos veces el atajo de dictado para mantener la grabación sin tener que sostener las teclas.",
+        "zh": "连按两次听写快捷键，让录音持续进行，无需一直按住。",
+        "hant": "連按兩次聽寫快捷鍵，讓錄音持續進行，無需一直按住。"
+    },
+    "double_tap_only": {
+        "es": "Solo inicia el dictado al pulsar dos veces. Requiere double_tap_lock y una combinación de teclas.",
+        "zh": "仅在连按两次时开始听写。需要启用 double_tap_lock 并设置组合键。",
+        "hant": "僅在連按兩次時開始聽寫。需要啟用 double_tap_lock 并設置組合鍵。"
+    },
+    "shortcut_mode": {
+        "es": "Elige entre mantener pulsado el atajo o pulsarlo una vez para empezar y otra para terminar.",
+        "zh": "选择按住快捷键说话，或按一次开始、再按一次结束。",
+        "hant": "選擇按住快捷鍵說話，或按一次開始、再按一次結束。"
+    },
+    "dictation_hotkey": {
+        "es": "Atajo de dictado de Hex.",
+        "zh": "Hex 听写快捷键。",
+        "hant": "Hex 聽寫快捷鍵。"
+    },
+    "paste_last_hotkey": {
+        "es": "Atajo para pegar el último dictado. Usa none para desactivarlo.",
+        "zh": "粘贴上次听写内容的快捷键。设为 none 可关闭。",
+        "hant": "粘貼上次聽寫內容的快捷鍵。設為 none 可關閉。"
+    },
+    "raw_dictation_hotkey": {
+        "es": "Atajo para dictar y pegar las palabras tal como se reconocen, sin aplicar los pasos de salida. none lo desactiva.",
+        "zh": "按识别原样听写和粘贴，跳过输出处理。设为 none 可关闭。",
+        "hant": "按識別原樣聽寫和粘貼，跳過輸出處理。設為 none 可關閉。"
+    },
+    "second_dictation_hotkey": {
+        "es": "Labs. Añade otro atajo de dictado, por ejemplo en un teclado externo (macOS, con labs.second_dictation_shortcut). none lo desactiva.",
+        "zh": "实验功能：添加另一个听写快捷键，例如使用外接键盘上的按键（macOS，需要 labs.second_dictation_shortcut）。设为 none 可关闭。",
+        "hant": "實驗功能：添加另一個聽寫快捷鍵，例如使用外接鍵盤上的按鍵（macOS，需要 labs.second_dictation_shortcut）。設為 none 可關閉。"
+    },
+    "show_dock_icon": {
+        "es": "Mantén Hex en el Dock al cerrar su ventana de ajustes (macOS).",
+        "zh": "关闭设置窗口后仍在程序坞中显示 Hex（macOS）。",
+        "hant": "關閉設置窗口后仍在程序塢中顯示 Hex（macOS）。"
+    },
+    "transcription.model": {
+        "es": "Modelo de dictado.",
+        "zh": "听写模型。",
+        "hant": "聽寫模型。"
+    },
+    "transcription.language": {
+        "es": "Idioma del dictado.",
+        "zh": "听写语言。",
+        "hant": "聽寫語言。"
+    },
+    "transcription_recents": {
+        "es": "Modelos usados recientemente, con el idioma de cada uno.",
+        "zh": "最近使用的模型及其语言。",
+        "hant": "最近使用的模型及其語言。"
+    },
+    "vocabulary_boost": {
+        "es": "Determina con qué facilidad se sustituyen palabras reconocidas por términos del vocabulario.",
+        "zh": "设置识别内容被替换成词表词语的倾向。",
+        "hant": "設置識別內容被替換成詞表詞語的傾向。"
+    },
+    "dictation_processing.default_mode": {
+        "es": "Modo global de procesamiento, incluidos reemplazos, transformaciones y reescritura.",
+        "zh": "全局听写处理模式，包括替换、转换和改写。",
+        "hant": "全局聽寫處理模式，包括替換、轉換和改寫。"
+    },
+    "dictation_processing.modes": {
+        "es": "Modos para aplicaciones y sitios específicos en forma de lista JSON.",
+        "zh": "针对应用和网站的处理模式，以 JSON 数组表示。",
+        "hant": "針對應用和網站的處理模式，以 JSON 數組表示。"
+    },
+    "history_retention": {
+        "es": "Tiempo durante el que se conserva el historial de dictado.",
+        "zh": "听写历史的保留时长。",
+        "hant": "聽寫歷史的保留時長。"
+    },
+    "labs.live_text": {
+        "es": "Labs. Muestra texto provisional junto a la ventana flotante durante el dictado.",
+        "zh": "实验功能：听写时在浮动窗口旁显示临时转写。",
+        "hant": "實驗功能：聽寫時在浮動窗口旁顯示臨時轉寫。"
+    },
+    "labs.live_chapters": {
+        "es": "Labs. Divide en capítulos la transcripción de una reunión mientras se graba.",
+        "zh": "实验功能：录制会议时为转写内容生成章节。",
+        "hant": "實驗功能：錄制會議時為轉寫內容生成章節。"
+    },
+    "labs.playground": {
+        "es": "Labs. Muestra el explorador de escenas e historias en la ventana de Hex.",
+        "zh": "实验功能：在 Hex 窗口中显示场景和故事浏览器。",
+        "hant": "實驗功能：在 Hex 窗口中顯示場景和故事瀏覽器。"
+    },
+    "labs.vocabulary_biasing": {
+        "es": "Labs. Da prioridad a los términos del vocabulario con el modelo Parakeet.",
+        "zh": "实验功能：让 Parakeet 优先识别词表中的词语。",
+        "hant": "實驗功能：讓 Parakeet 優先識別詞表中的詞語。"
+    },
+    "labs.mouse_shortcuts": {
+        "es": "Labs. Permite asignar botones del mouse como atajos (macOS).",
+        "zh": "实验功能：允许将鼠标按键设置为快捷键（macOS）。",
+        "hant": "實驗功能：允許將鼠標按鍵設置為快捷鍵（macOS）。"
+    },
+    "labs.unload_idle": {
+        "es": "Labs. Descarga de la memoria el modelo de voz tras un periodo sin uso.",
+        "zh": "实验功能：闲置时卸载语音模型，释放内存。",
+        "hant": "實驗功能：閑置時卸載語音模型，釋放內存。"
+    },
+    "labs.unload_idle_minutes": {
+        "es": "Minutos de inactividad antes de descargar de la memoria el modelo de voz.",
+        "zh": "闲置多少分钟后卸载语音模型。",
+        "hant": "閑置多少分鐘后卸載語音模型。"
+    },
+    "labs.restore_shortcut_default": {
+        "es": "Labs. Ofrece restablecer el valor predeterminado junto al atajo para pegar el último dictado.",
+        "zh": "实验功能：在粘贴上次听写的快捷键旁提供恢复默认选项。",
+        "hant": "實驗功能：在粘貼上次聽寫的快捷鍵旁提供恢復默認選項。"
+    },
+    "labs.keep_on_clipboard": {
+        "es": "Labs. Conserva el dictado en el portapapeles después de pegarlo (macOS).",
+        "zh": "实验功能：粘贴后仍将听写内容留在剪贴板（macOS）。",
+        "hant": "實驗功能：粘貼后仍將聽寫內容留在剪貼板（macOS）。"
+    },
+    "labs.copy_only": {
+        "es": "Labs. Copia el dictado al portapapeles en lugar de pegarlo (macOS).",
+        "zh": "实验功能：将听写内容复制到剪贴板，不直接粘贴（macOS）。",
+        "hant": "實驗功能：將聽寫內容復制到剪貼板，不直接粘貼（macOS）。"
+    },
+    "labs.spoken_formatting": {
+        "es": "Labs. Convierte expresiones habladas como «nueva línea» o «abre comillas» en formato de texto.",
+        "zh": "实验功能：把说出的换行、新段落和开关引号指令转成文本格式。",
+        "hant": "實驗功能：把說出的換行、新段落和開關引號指令轉成文本格式。"
+    },
+    "labs.spoken_symbols": {
+        "es": "Labs. Convierte palabras como «coma», «dos puntos» y «guion bajo» en símbolos.",
+        "zh": "实验功能：把说出的逗号、冒号、话题标签和下划线等词转成符号。",
+        "hant": "實驗功能：把說出的逗號、冒號、話題標簽和下劃線等詞轉成符號。"
+    },
+    "labs.filler_words": {
+        "es": "Labs. Quita muletillas del dictado sin usar un modelo de IA.",
+        "zh": "实验功能：不使用 AI 模型，移除听写中的语气填充词。",
+        "hant": "實驗功能：不使用 AI 模型，移除聽寫中的語氣填充詞。"
+    },
+    "labs.subtitle_export": {
+        "es": "Labs. Exporta reuniones como subtítulos SRT o VTT con hex meetings show --srt o --vtt.",
+        "zh": "实验功能：通过 hex meetings show --srt 或 --vtt 将会议转写导出为 SRT 或 VTT 字幕。",
+        "hant": "實驗功能：通過 hex meetings show --srt 或 --vtt 將會議轉寫導出為 SRT 或 VTT 字幕。"
+    },
+    "labs.second_dictation_shortcut": {
+        "es": "Labs. Hace que second_dictation_hotkey funcione como el atajo de dictado principal (macOS).",
+        "zh": "实验功能：让 second_dictation_hotkey 像主听写快捷键一样工作（macOS）。",
+        "hant": "實驗功能：讓 second_dictation_hotkey 像主聽寫快捷鍵一樣工作（macOS）。"
+    },
+    "labs.smart_spacing": {
+        "es": "Labs. Inserta un espacio antes de un dictado pegado justo después de una palabra (macOS).",
+        "zh": "实验功能：在紧贴单词粘贴听写内容时补上空格（macOS）。",
+        "hant": "實驗功能：在緊貼單詞粘貼聽寫內容時補上空格（macOS）。"
+    },
+    "labs.picker_sort_filter": {
+        "es": "Labs. Ordena los modelos locales por recomendación, tamaño o nombre y filtra por idioma.",
+        "zh": "实验功能：按推荐、大小或名称排序本地模型，并按所选语言筛选。",
+        "hant": "實驗功能：按推薦、大小或名稱排序本地模型，并按所選語言篩選。"
+    },
+    "labs.sided_modifier_chords": {
+        "es": "Labs. Distingue el lado izquierdo y derecho de las teclas modificadoras en los atajos (macOS).",
+        "zh": "实验功能：记录仅由修饰键组成的快捷键时，区分左右按键（macOS）。",
+        "hant": "實驗功能：記錄僅由修飾鍵組成的快捷鍵時，區分左右按鍵（macOS）。"
+    },
+    "labs.tap_or_hold": {
+        "es": "Labs. En modo alternar, mantén pulsado el atajo para dictar hasta soltarlo. Las pulsaciones breves siguen iniciando y deteniendo el dictado (macOS).",
+        "zh": "实验功能：在切换模式中，长按快捷键可听写至松开，短按仍可开始和结束（macOS）。",
+        "hant": "實驗功能：在切換模式中，長按快捷鍵可聽寫至松開，短按仍可開始和結束（macOS）。"
+    },
+    "labs.benchmark_details": {
+        "es": "Labs. Muestra la tasa de error, prueba, fuente y condiciones de cada modelo local.",
+        "zh": "实验功能：在本地模型选择器中显示错误率、基准测试、来源和条件。",
+        "hant": "實驗功能：在本地模型選擇器中顯示錯誤率、基準測試、來源和條件。"
+    },
+    "labs.parakeet_ultra": {
+        "es": "Labs. Muestra Parakeet Ultra, el ajuste posterior de Parakeet v3 de Moondream. Permanece activo mientras sea el modelo de dictado.",
+        "zh": "实验功能：在本地模型中显示 Moondream 后训练的 Parakeet Ultra。将其用作听写模型时保持开启。",
+        "hant": "實驗功能：在本地模型中顯示 Moondream 后訓練的 Parakeet Ultra。將其用作聽寫模型時保持開啟。"
+    },
+    "labs.standalone_special_keys": {
+        "es": "Labs. Admite Menú, Pausa y Bloq Despl como atajos en Linux. Al desactivar la opción, esos atajos vuelven al valor predeterminado.",
+        "zh": "实验功能：在 Linux 上允许用菜单键、暂停键或滚动锁定键设置快捷键。关闭后恢复默认。",
+        "hant": "實驗功能：在 Linux 上允許用菜單鍵、暫停鍵或滾動鎖定鍵設置快捷鍵。關閉后恢復默認。"
+    },
+    "labs.history_stats": {
+        "es": "Labs. Muestra un resumen de dictados guardados y habilita hex history stats.",
+        "zh": "实验功能：在历史记录上方显示已保留听写的统计，也可用 hex history stats 查看。",
+        "hant": "實驗功能：在歷史記錄上方顯示已保留聽寫的統計，也可用 hex history stats 查看。"
+    },
+    "labs.recent_dictations": {
+        "es": "Labs. Añade al menú una opción para copiar uno de los últimos cinco dictados (macOS).",
+        "zh": "实验功能：在菜单栏添加复制最近听写的子菜单，可复制最近五条中的一条（macOS）。",
+        "hant": "實驗功能：在菜單欄添加復制最近聽寫的子菜單，可復制最近五條中的一條（macOS）。"
+    },
+    "labs.skip_pauses": {
+        "es": "Labs. Omite la parte intermedia de las pausas largas al transcribir un clip completo (Linux y Windows).",
+        "zh": "实验功能：整段转写时仅保留长停顿的起止部分，帮助较慢的电脑更快粘贴（Linux 和 Windows）。",
+        "hant": "實驗功能：整段轉寫時僅保留長停頓的起止部分，幫助較慢的電腦更快粘貼（Linux 和 Windows）。"
+    },
+    "labs.stop_when_call_ends": {
+        "es": "Labs. Una grabación automática se detiene 30 s después de que la aplicación de llamada suelte el micrófono y quede en silencio (macOS).",
+        "zh": "实验功能：通话应用释放麦克风且安静后，自动会议录制将在 30 秒后停止（macOS）。",
+        "hant": "實驗功能：通話應用釋放麥克風且安靜后，自動會議錄制將在 30 秒后停止（macOS）。"
+    },
+    "labs.output_fixes": {
+        "es": "Labs. Añade al panel de pruebas de salida accesos al vocabulario y a una indicación para corregir el resultado.",
+        "zh": "实验功能：在输出试用区提供词表和纠错选项，可复制描述错误结果的提示词。",
+        "hant": "實驗功能：在輸出試用區提供詞表和糾錯選項，可復制描述錯誤結果的提示詞。"
+    },
+    "meetings.enabled": {
+        "es": "Labs. Habilita las reuniones en beta, la detección de llamadas, la grabación y la transcripción.",
+        "zh": "实验功能：启用会议测试版、通话检测、录制和转写。",
+        "hant": "實驗功能：啟用會議測試版、通話檢測、錄制和轉寫。"
+    },
+    "meetings.output_folder": {
+        "es": "Carpeta de archivos Markdown de reuniones. none usa ~/Documents/Hex Meetings.",
+        "zh": "会议 Markdown 的保存文件夹。none 使用 ~/Documents/Hex Meetings。",
+        "hant": "會議 Markdown 的保存文件夾。none 使用 ~/Documents/Hex Meetings。"
+    },
+    "meetings.summarize_with_apple_intelligence": {
+        "es": "Genera títulos y resúmenes de reuniones con Apple Intelligence.",
+        "zh": "通过 Apple Intelligence 为会议生成标题和摘要。",
+        "hant": "通過 Apple Intelligence 為會議生成標題和摘要。"
+    },
+    "meetings.summarize_with_opencode": {
+        "es": "Genera títulos y resúmenes con OpenCode. Le envía la transcripción.",
+        "zh": "使用 OpenCode 模型生成标题和摘要，会将转写内容发送给该模型。",
+        "hant": "使用 OpenCode 模型生成標題和摘要，會將轉寫內容發送給該模型。"
+    },
+    "meetings.show_recording_indicator": {
+        "es": "Muestra un indicador de grabación flotante durante las reuniones.",
+        "zh": "开会时显示浮动录制指示器。",
+        "hant": "開會時顯示浮動錄制指示器。"
+    },
+    "meetings.recording_indicator_corner": {
+        "es": "Esquina de la pantalla donde aparece el indicador de grabación de reuniones.",
+        "zh": "会议录制指示器所在的屏幕角落。",
+        "hant": "會議錄制指示器所在的屏幕角落。"
+    },
+    "meetings.retention": {
+        "es": "Tiempo antes de enviar reuniones terminadas a la papelera. none conserva las nuevas durante 24 horas y las anteriores hasta que elijas.",
+        "zh": "已结束会议移入废纸篓前的保留时长。none 将新会议保留 24 小时，旧会议保留至你作出选择。",
+        "hant": "已結束會議移入廢紙簍前的保留時長。none 將新會議保留 24 小時，舊會議保留至你作出選擇。"
+    },
+    "meetings.providers": {
+        "es": "Opciones de llamada por aplicación, como lista JSON con key, label y policy.",
+        "zh": "各应用的通话选项，以包含 key、label 和 policy 的 JSON 数组表示。",
+        "hant": "各應用的通話選項，以包含 key、label 和 policy 的 JSON 數組表示。"
+    },
+    "meetings.calendar.connected": {
+        "es": "Hay un calendario conectado para los avisos de reuniones.",
+        "zh": "已连接一个用于会议提醒的日历。",
+        "hant": "已連接一個用于會議提醒的日歷。"
+    },
+    "meetings.calendar.excluded_calendars": {
+        "es": "Calendarios excluidos de los avisos, como lista JSON de identificadores de EventKit.",
+        "zh": "不发送提醒的日历，以 EventKit 标识符的 JSON 数组表示。",
+        "hant": "不發送提醒的日歷，以 EventKit 標識符的 JSON 數組表示。"
+    },
+    "meetings.calendar.remind": {
+        "es": "Envía avisos antes de reuniones del calendario.",
+        "zh": "在日历会议开始前发送提醒。",
+        "hant": "在日歷會議開始前發送提醒。"
+    },
+    "meetings.calendar.lead_minutes": {
+        "es": "Minutos de antelación del aviso de reunión.",
+        "zh": "提前多少分钟提醒会议。",
+        "hant": "提前多少分鐘提醒會議。"
+    },
+    "experimental.hex_microphone": {
+        "es": "Labs. Activa el filtro de voz y la entrada virtual Hex Microphone.",
+        "zh": "实验功能：启用声音滤镜及 Hex Microphone 虚拟输入。",
+        "hant": "實驗功能：啟用聲音濾鏡及 Hex Microphone 虛擬輸入。"
+    },
+    "experimental.hex_microphone_mode": {
+        "es": "Determina cómo cambia tu voz Hex Microphone al dictar.",
+        "zh": "设置听写时 Hex Microphone 如何处理你的声音。",
+        "hant": "設置聽寫時 Hex Microphone 如何處理你的聲音。"
+    },
+    "experimental.hex_microphone_comfort_noise": {
+        "es": "Hex Microphone rellena los silencios con ruido suave.",
+        "zh": "Hex Microphone 用轻微的噪声填充静音。",
+        "hant": "Hex Microphone 用輕微的噪聲填充靜音。"
+    },
+    "experimental.hex_microphone_strength": {
+        "es": "Intensidad del filtro de Hex Microphone, de 0 a 1.",
+        "zh": "Hex Microphone 滤镜强度，范围为 0 到 1。",
+        "hant": "Hex Microphone 濾鏡強度，范圍為 0 到 1。"
+    },
+    "enable_on_launch": {
+        "es": "Comienza a escuchar al abrir Hex (Windows y Linux).",
+        "zh": "打开 Hex 时开始聆听（Windows 和 Linux）。",
+        "hant": "打開 Hex 時開始聆聽（Windows 和 Linux）。"
+    },
+    "paste_with_shift": {
+        "es": "Pega con Ctrl + Mayús + V en terminales (Linux y Windows).",
+        "zh": "在终端中用 Ctrl + Shift + V 粘贴（Linux 和 Windows）。",
+        "hant": "在終端中用 Ctrl + Shift + V 粘貼（Linux 和 Windows）。"
+    },
+    "gnome_keyboard_shortcuts": {
+        "es": "Atajos propios de Hex para GNOME sin portal de atajos (Linux).",
+        "zh": "为没有快捷键门户的 GNOME 使用 Hex 自己的自定义快捷键（Linux）。",
+        "hant": "為沒有快捷鍵門戶的 GNOME 使用 Hex 自己的自定義快捷鍵（Linux）。"
+    },
+    "share_dictation_shortcut": {
+        "es": "Labs. Permite que otras aplicaciones detecten el atajo de dictado (Windows).",
+        "zh": "实验功能：允许其他应用同时接收听写快捷键（Windows）。",
+        "hant": "實驗功能：允許其他應用同時接收聽寫快捷鍵（Windows）。"
+    },
+    "ui_language": {
+        "es": "Idioma de la interfaz de Hex. none sigue el idioma del sistema.",
+        "zh": "Hex 界面语言。none 跟随系统。",
+        "hant": "Hex 界面語言。none 跟隨系統。"
+    },
+    "transcription_device": {
+        "es": "Dónde se ejecuta el modelo de voz: automático, GPU o CPU (Linux y Windows).",
+        "zh": "语音模型的运行设备：自动、GPU 或 CPU（Linux 和 Windows）。",
+        "hant": "語音模型的運行設備：自動、GPU 或 CPU（Linux 和 Windows）。"
+    },
+    "indicator_position": {
+        "es": "Ubicación de la ventana flotante de dictado.",
+        "zh": "听写浮动窗口的位置。",
+        "hant": "聽寫浮動窗口的位置。"
+    },
+    "updates.channel": {
+        "es": "Canal de actualizaciones de Hex. none sigue el canal de la compilación.",
+        "zh": "Hex 更新渠道。none 跟随当前构建的渠道。",
+        "hant": "Hex 更新渠道。none 跟隨當前構建的渠道。"
+    },
+    "capture.enabled": {
+        "es": "Activa Anotar para grabar la pantalla mientras dibujas y hablas.",
+        "zh": "启用批注，在绘画和说话时录制屏幕。",
+        "hant": "啟用批注，在繪畫和說話時錄制屏幕。"
+    },
+    "capture.hotkey": {
+        "es": "Atajo de Anotar. Pulsa una vez para grabar y otra para terminar.",
+        "zh": "批注快捷键。按一次开始录制，再按一次结束。",
+        "hant": "批注快捷鍵。按一次開始錄制，再按一次結束。"
+    },
+    "capture.transcriber": {
+        "es": "Modelo para transcribir la narración de una captura, cargado en Hex o de Apple.",
+        "zh": "用于转写录屏旁白的模型，可用 Hex 当前加载的模型或 Apple 的模型。",
+        "hant": "用于轉寫錄屏旁白的模型，可用 Hex 當前加載的模型或 Apple 的模型。"
+    },
+    "capture.folder": {
+        "es": "Carpeta de capturas nuevas. none usa la carpeta de capturas de Scrawl.",
+        "zh": "新录屏的保存文件夹。none 使用 Scrawl 的录屏文件夹。",
+        "hant": "新錄屏的保存文件夾。none 使用 Scrawl 的錄屏文件夾。"
+    },
+    "capture.media_days": {
+        "es": "Días durante los que se conservan el video y el audio de una captura. none los conserva.",
+        "zh": "录屏视频和音频的保留天数。none 表示保留。",
+        "hant": "錄屏視頻和音頻的保留天數。none 表示保留。"
+    },
+    "capture.bundle_days": {
+        "es": "Días durante los que se conserva una captura completa. none la conserva.",
+        "zh": "完整录屏的保留天数。none 表示保留。",
+        "hant": "完整錄屏的保留天數。none 表示保留。"
+    },
+    "capture.capsule_flow": {
+        "es": "Elige cómo se ofrece el destino de la captura: lista, aviso breve, barra de menús, tarjeta junto al puntero o muesca.",
+        "zh": "选择录屏发送位置的提示方式：列表、单行提示、菜单栏、指针旁卡片或屏幕刘海。",
+        "hant": "選擇錄屏發送位置的提示方式：列表、單行提示、菜單欄、指針旁卡片或屏幕劉海。"
+    },
+    "capture.routing": {
+        "es": "Configura el envío de capturas entre sesiones de OpenCode como objeto JSON de Scrawl.",
+        "zh": "以 Scrawl 的 JSON 对象配置录屏在 OpenCode 会话之间的分发。",
+        "hant": "以 Scrawl 的 JSON 對象配置錄屏在 OpenCode 會話之間的分發。"
+    },
+    "capture.show_overlays_in_recordings": {
+        "es": "Incluye en las grabaciones las tarjetas, los trazos y la ventana flotante de Hex.",
+        "zh": "在屏幕录制中显示 Hex 的浮动提示、笔迹和浮动窗口。",
+        "hant": "在屏幕錄制中顯示 Hex 的浮動提示、筆跡和浮動窗口。"
+    }
+}

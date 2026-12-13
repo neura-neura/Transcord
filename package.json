@@ -1,7 +1,7 @@
 {
     "name": "transcord",
     "productName": "Transcord",
-    "version": "1.6.9-transcord.25",
+    "version": "1.6.9-transcord.26",
     "private": true,
     "description": "Transcord: Vesktop with local Hex dictation",
     "keywords": [],

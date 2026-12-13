@@ -19,6 +19,7 @@ import {
 import type { PluginRepositoryResult, PluginRepositorySelection } from "shared/pluginRepository";
 import type { Settings } from "shared/settings";
 import type { TaskbarVoice } from "shared/taskbarPresence";
+import { transcordText } from "shared/transcordText";
 import type { VenmicNode } from "shared/venmic";
 
 import { IpcEvents } from "../shared/IpcEvents";
@@ -102,6 +103,10 @@ export const VesktopNative = {
                   flashTrayMessage: (enabled: boolean) => invoke<void>(IpcEvents.SET_TRAY_MESSAGE_FLASH, enabled)
               }
             : undefined,
+    localization: {
+        text: transcordText,
+        setDiscordLocale: (locale: string) => invoke<void>(IpcEvents.SET_DISCORD_LOCALE, locale)
+    },
     pluginRepository: {
         get: () => invoke<PluginRepositorySelection | null>(IpcEvents.GET_PLUGIN_REPOSITORY),
         import: (url: string) => invoke<PluginRepositoryResult>(IpcEvents.IMPORT_PLUGIN_REPOSITORY, url),

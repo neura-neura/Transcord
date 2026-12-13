@@ -1,13 +1,23 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useEffect, useState } from "@vencord/types/webpack/common";
-import { ui, useUiLocale } from "renderer/transcordLocale";
+import { currentLocale, ui, useUiLocale } from "renderer/transcordLocale";
 import { isMac } from "renderer/utils";
 import { HexSetting } from "shared/dictation";
+import hexDescriptions from "shared/hexSettingDescriptions.json";
+import { transcordLocale } from "shared/transcordText";
 
 import "./dictationSettings.css";
 
 const os = isMac ? "macOS" : "Windows";
+const descriptions: Record<string, { es: string; zh: string; hant: string }> = hexDescriptions;
+
+function describeSetting(setting: HexSetting) {
+    const lang = transcordLocale(currentLocale());
+    const translated = descriptions[setting.key];
+    if (lang === "en" || !translated) return setting.about;
+    return translated[lang === "es" ? "es" : lang === "zh-tw" ? "hant" : "zh"];
+}
 
 export default function HexSettingsPanel() {
     useUiLocale();
@@ -55,7 +65,9 @@ export default function HexSettingsPanel() {
         }
     }
 
-    const visible = settings?.filter(item => (item.key + " " + item.about).toLowerCase().includes(query.toLowerCase()));
+    const visible = settings?.filter(item =>
+        (item.key + " " + item.about + " " + describeSetting(item)).toLowerCase().includes(query.toLowerCase())
+    );
     return (
         <section className="transcord-settings">
             <p>
@@ -103,7 +115,7 @@ export default function HexSettingsPanel() {
                 </label>
                 {selected && (
                     <>
-                        <p>{selected.about}</p>
+                        <p>{describeSetting(selected)}</p>
                         <label>
                             {ui("Valor")}
                             {selected.choices || selected.kind === "bool" ? (
@@ -114,7 +126,9 @@ export default function HexSettingsPanel() {
                                 >
                                     {(selected.choices ?? ["true", "false"]).map(option => (
                                         <option key={option} value={option}>
-                                            {option}
+                                            {selected.kind === "bool"
+                                                ? ui(option === "true" ? "Enabled" : "Disabled")
+                                                : option}
                                         </option>
                                     ))}
                                 </select>

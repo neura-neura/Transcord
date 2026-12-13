@@ -19,9 +19,9 @@ Abre la [última versión](https://github.com/neura-neura/Transcord/releases/lat
 | Windows x64 | `Transcord-Setup-…-x64.exe` | Ejecuta el instalador sin firma y abre Transcord. |
 | Mac con Apple Silicon y macOS 15 o posterior | `Transcord-macOS-arm64.dmg` | Abre el DMG, arrastra Transcord a **Aplicaciones** y ábrelo desde ahí. Esta compilación usa firma ad hoc. Consulta las [instrucciones del primer arranque en macOS](TRANSCORD.md#macos). |
 
-En la pantalla inicial, deja **Discord Branch** en **stable**. Si empiezas de cero, deja **Import Settings** sin marcar. El inicio automático, la actividad de juego y minimizar a la bandeja son opcionales. Haz clic en **Submit** e inicia sesión en Discord.
+En la pantalla inicial, deja **Discord Branch** en **stable**. Si empiezas de cero, deja **Import Settings** sin marcar. El inicio automático, la actividad de juego y minimizar a la bandeja son opcionales. Haz clic en **Continue** e inicia sesión en Discord. Tras cargar el idioma de Discord, Transcord mostrará sus controles en español, inglés o chino. Para los demás idiomas usará el inglés.
 
-<img src="docs/screenshots/setup-first-launch.png" alt="Pantalla de primer arranque con stable seleccionado y el botón Submit en la esquina inferior derecha" width="520">
+<img src="docs/screenshots/setup-first-launch.png" alt="Pantalla de primer arranque con stable seleccionado y el botón Continue en la esquina inferior derecha" width="520">
 
 ## 2. Configura el micrófono y prueba el dictado
 
@@ -55,18 +55,18 @@ Si quieres seguir la transcripción mientras usas otra aplicación, habilita la 
 
 3. Haz clic en **Importar desde GitHub**. Revisa la dirección en el cuadro de confirmación y pulsa **Importar**. Transcord se reiniciará para cargar la versión confirmada.
 
-![Pestaña Plugins con la dirección del repositorio de Transcord y el botón Importar desde GitHub](docs/screenshots/setup-import-plugins.png)
+![Pestaña Plugins con la dirección del repositorio de Transcord y el botón Importar desde GitHub](docs/screenshots/setup-import-plugins-es.png)
 
-Las capturas de plugins muestran datos de ejemplo. El idioma de los controles de Discord puede variar según tus ajustes.
+Las capturas de plugins muestran datos de ejemplo. Algunas capturas muestran la interfaz en inglés.
 
 ## 5. Activa y configura los plugins
 
 Después del reinicio, vuelve a **Plugins**. Busca **TaskbarPresence** o **Translate** y activa el interruptor de cada plugin que quieras usar. El engranaje abre sus opciones. Si Vencord te pide recargar la aplicación, acepta.
 
-![TaskbarPresence y el fork de Translate con los engranajes de configuración y los interruptores activados](docs/screenshots/setup-enable-plugins.png)
+![TaskbarPresence y el fork de Translate con los engranajes de configuración y los interruptores activados](docs/screenshots/setup-enable-plugins-es.png)
 
 - **TaskbarPresence** tiene interruptores independientes para el indicador de voz y los avisos de mensajes. En Windows, el estado de voz aparece en la barra de tareas y los avisos hacen parpadear el icono de la bandeja junto al reloj. A veces el icono está dentro del menú de iconos ocultos. En macOS, el estado de voz aparece en el Dock y la barra de menús, y los avisos pueden hacer parpadear el icono de la barra de menús y rebotar el del Dock.
-- **Translate** conserva el nombre del plugin incluido en Vencord. Tras la importación, busca **Transcord fork by @neura-neura** en la descripción. Abre Translate junto al cuadro de mensaje, elige **Ollama (local)** y selecciona un modelo. Si quieres ver traducciones debajo de los mensajes nuevos del chat abierto, activa **Automatically translate incoming messages**. La opción empieza desactivada. El proveedor que elijas procesa el texto de los mensajes que se traducen.
+- **Translate** conserva el nombre del plugin incluido en Vencord. Tras la importación, busca **Versión de Translate para Transcord por @neura-neura** en la descripción. Abre Translate junto al cuadro de mensaje, elige **Ollama (local)** y selecciona un modelo. Si quieres ver traducciones debajo de los mensajes nuevos del chat abierto, activa **Traducir automáticamente los mensajes recibidos**. La opción empieza desactivada. El proveedor que elijas procesa el texto de los mensajes que se traducen.
 
 Para actualizar los plugins importados, pulsa **Buscar cambios** y confirma. **Restaurar plugins integrados** vuelve a la lista que trae Transcord.
 

@@ -14,6 +14,7 @@ import { join } from "path";
 import { app, BrowserWindow, clipboard, ClipboardItem, dialog, IpcMainInvokeEvent, session, shell } from "electron";
 
 import { IpcEvents } from "../shared/IpcEvents";
+import { transcordLocale, transcordText } from "../shared/transcordText";
 import { setBadgeCount, setTaskbarVoice } from "./appBadge";
 import { autoStart } from "./autoStart";
 import { enableHardwareAcceleration } from "./main";
@@ -173,9 +174,22 @@ handle(IpcEvents.GET_PLUGIN_REPOSITORY, event => {
     return selection ? { url: selection.url, commit: selection.commit } : null;
 });
 
+handle(IpcEvents.SET_DISCORD_LOCALE, (event, locale: unknown) => {
+    if (isMainWindowSender(event) && typeof locale === "string") {
+        const language = transcordLocale(locale);
+        if (State.store.discordLocale !== language) State.store.discordLocale = language;
+    }
+});
+
 handle(IpcEvents.IMPORT_PLUGIN_REPOSITORY, (event, url: unknown) => {
     if (!USING_BUNDLED_VENCORD || !isMainWindowSender(event)) {
-        return { status: "error", message: "Esta opción requiere los archivos de Vencord integrados en Transcord." };
+        return {
+            status: "error",
+            message: transcordText(
+                State.store.discordLocale,
+                "This option requires the Vencord files bundled with Transcord."
+            )
+        };
     }
     return importPluginRepository(mainWin, BUNDLED_VENCORD_DIR, url);
 });

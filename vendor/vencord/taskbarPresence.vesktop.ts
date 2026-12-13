@@ -5,6 +5,7 @@
 
 import { definePluginSettings } from "@api/Settings";
 import definePlugin, { OptionType } from "@utils/types";
+import { tcText } from "@utils/TranscordLocalization";
 import type { MessageJSON } from "@vencord/discord-types";
 import { MessageFlags } from "@vencord/discord-types/enums";
 import {
@@ -86,7 +87,7 @@ function updateVoice() {
 const settings = definePluginSettings({
     showVoice: {
         type: OptionType.BOOLEAN,
-        description: "Mostrar el estado de voz en el icono de la barra de tareas",
+        get description() { return tcText("Show my voice status on the taskbar, Dock, or menu bar"); },
         default: true,
         onChange: () => {
             if (cleanup) updateVoice();
@@ -94,7 +95,7 @@ const settings = definePluginSettings({
     },
     flashOnMessage: {
         type: OptionType.BOOLEAN,
-        description: "Parpadear en la bandeja junto al reloj cuando llegue una notificación de mensaje",
+        get description() { return tcText("Flash the tray or menu bar icon for new message notifications"); },
         default: true,
         onChange: enabled => {
             if (cleanup && !enabled) void nativeTaskbar()?.flashTrayMessage?.(false);
@@ -104,7 +105,7 @@ const settings = definePluginSettings({
 
 export default definePlugin({
     name: "TaskbarPresence",
-    description: "Muestra tu estado de voz en Windows y avisa de mensajes nuevos en la bandeja junto al reloj.",
+    get description() { return tcText("Show your voice status and flash the tray or menu bar icon for new message notifications."); },
     authors: [neuraAuthor],
     settings,
 

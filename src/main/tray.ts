@@ -10,6 +10,7 @@ import { app, BrowserWindow, Menu, nativeImage, Tray } from "electron";
 import { DictationLanguage, LANGUAGES, PAUSES } from "shared/dictation";
 import { STATIC_DIR } from "shared/paths";
 import type { TaskbarVoice } from "shared/taskbarPresence";
+import { transcordText } from "shared/transcordText";
 import { sleep } from "shared/utils/sleep";
 
 import { createAboutWindow } from "./about";
@@ -23,7 +24,7 @@ import {
 } from "./dictation";
 import { AppEvents } from "./events";
 import { clearPluginRepository } from "./pluginRepository";
-import { Settings } from "./settings";
+import { Settings, State } from "./settings";
 import { resolveAssetPath } from "./userAssets";
 import { clearData } from "./utils/clearData";
 import { relaunch } from "./utils/relaunch";
@@ -32,6 +33,7 @@ import { downloadVencordFiles } from "./utils/vencordLoader";
 
 let tray: Tray | undefined;
 let unobserveDictation: (() => void) | undefined;
+let unobserveLocale: (() => void) | undefined;
 let trayVariant: "tray" | "trayUnread" = "tray";
 let trayImage: Electron.NativeImage | undefined;
 let trayVoice: TaskbarVoice | null = null;
@@ -104,6 +106,8 @@ export function destroyTray() {
     setTrayMessageFlash(false);
     unobserveDictation?.();
     unobserveDictation = undefined;
+    unobserveLocale?.();
+    unobserveLocale = undefined;
     tray?.destroy();
     tray = undefined;
 }
@@ -135,10 +139,12 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
 
     const refreshMenu = () => {
         if (!tray) return;
+        const locale = State.store.discordLocale;
+        const t = (text: string) => transcordText(locale, text);
         const { phase, target, detail, shortcut, pause, source, translationTarget } = dictationTrayState();
         const languageMenu = (field: "source" | "translationTarget") =>
             (Object.keys(LANGUAGES) as DictationLanguage[]).map(code => ({
-                label: LANGUAGES[code].label,
+                label: t(LANGUAGES[code].label),
                 type: "radio" as const,
                 checked: (field === "source" ? source : translationTarget) === code,
                 enabled: field === "source" || code !== source,
@@ -148,15 +154,17 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
                 }
             }));
         const active = phase !== "idle" && phase !== "error";
-        const action = active ? "Detener dictado" : "Activar dictado en este chat";
-        const phaseLabel = {
-            idle: "Micrófono apagado",
-            starting: "Preparando Hex",
-            listening: "Escuchando",
-            speech: "Dictando",
-            transcribing: "Transcribiendo",
-            error: "Dictado detenido"
-        }[phase];
+        const action = t(active ? "Detener dictado" : "Activar dictado en este chat");
+        const phaseLabel = t(
+            {
+                idle: "Micrófono apagado",
+                starting: "Preparando Hex",
+                listening: "Escuchando",
+                speech: "Dictando",
+                transcribing: "Transcribiendo",
+                error: "Dictado detenido"
+            }[phase]
+        );
         tray.setToolTip(["Transcord", phaseLabel, target].filter(Boolean).join(" · ").slice(0, 127));
         tray.setContextMenu(
             Menu.buildFromTemplate([
@@ -164,14 +172,17 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
                     ? [
                           { label: action + (shortcut ? " · " + shortcut : ""), click: toggleDictation },
                           {
-                              label: (detail ?? [phaseLabel, target].filter(Boolean).join(" · ")).slice(0, 110),
+                              label: (detail ? t(detail) : [phaseLabel, target].filter(Boolean).join(" · ")).slice(
+                                  0,
+                                  110
+                              ),
                               enabled: false
                           },
                           {
-                              label: "Pausa antes de enviar",
+                              label: t("Pausa antes de enviar"),
                               enabled: !active,
                               submenu: PAUSES.map(value => ({
-                                  label: (value / 1000).toLocaleString("es-MX") + " s",
+                                  label: (value / 1000).toLocaleString(locale || "en") + " s",
                                   type: "radio" as const,
                                   checked: value === pause,
                                   click: () => {
@@ -180,13 +191,13 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
                                   }
                               }))
                           },
-                          { label: "Idioma del dictado", enabled: !active, submenu: languageMenu("source") },
+                          { label: t("Idioma del dictado"), enabled: !active, submenu: languageMenu("source") },
                           {
-                              label: "Traducir con Ollama",
+                              label: t("Traducir con Ollama"),
                               enabled: !active,
                               submenu: [
                                   {
-                                      label: "Desactivado",
+                                      label: t("Desactivado"),
                                       type: "radio" as const,
                                       checked: !translationTarget,
                                       click: () => {
@@ -201,17 +212,17 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
                       ]
                     : []),
                 {
-                    label: "Open",
+                    label: t("Open"),
                     click() {
                         showWindow(win);
                     }
                 },
                 {
-                    label: "About",
+                    label: t("About"),
                     click: createAboutWindow
                 },
                 {
-                    label: "Repair Vencord",
+                    label: t("Repair Vencord"),
                     async click() {
                         await clearPluginRepository();
                         await downloadVencordFiles();
@@ -219,7 +230,7 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
                     }
                 },
                 {
-                    label: "Reset Transcord",
+                    label: t("Reset Transcord"),
                     async click() {
                         await clearData(win);
                     }
@@ -228,11 +239,11 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
                     type: "separator"
                 },
                 {
-                    label: "Restart",
+                    label: t("Restart"),
                     click: relaunch
                 },
                 {
-                    label: "Quit",
+                    label: t("Quit"),
                     click() {
                         setIsQuitting(true);
                         app.quit();
@@ -247,6 +258,8 @@ export async function initTray(win: BrowserWindow, setIsQuitting: (val: boolean)
     if (tray || !trayImage || !Settings.store.tray || win.isDestroyed()) return;
     tray = new Tray(trayImage);
     unobserveDictation = observeDictation(refreshMenu);
+    State.addChangeListener("discordLocale", refreshMenu);
+    unobserveLocale = () => State.removeChangeListener("discordLocale", refreshMenu);
     refreshMenu();
     if (process.platform !== "darwin") tray.on("click", onTrayClick);
 }

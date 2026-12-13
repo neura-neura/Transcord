@@ -8,6 +8,7 @@ import { Button } from "@components/Button";
 import { Card } from "@components/Card";
 import { Heading } from "@components/Heading";
 import { Paragraph } from "@components/Paragraph";
+import { useTcText } from "@utils/TranscordLocalization";
 import { TextInput, useEffect, useState } from "@webpack/common";
 
 interface Selection {
@@ -21,6 +22,7 @@ export function RepositoryImport() {
 }
 
 function RepositoryForm() {
+    const t = useTcText();
     const { app, pluginRepository } = window.VesktopNative;
     const [url, setUrl] = useState("");
     const [current, setCurrent] = useState<Selection | null>(null);
@@ -37,7 +39,7 @@ function RepositoryForm() {
                 setUrl(value => value || selection.url);
             })
             .catch(() => {
-                if (mounted) setMessage("No se pudo leer el repositorio configurado.");
+                if (mounted) setMessage(t("Could not read the configured repository."));
             });
         return () => {
             mounted = false;
@@ -46,7 +48,7 @@ function RepositoryForm() {
 
     async function importRepository() {
         setBusy(true);
-        setMessage("Consultando GitHub…");
+        setMessage(t("Checking GitHub…"));
         try {
             const result = await pluginRepository.import(url);
             if (result.status === "cancelled") {
@@ -58,10 +60,10 @@ function RepositoryForm() {
                 return;
             }
             setCurrent(result.repository);
-            setMessage("Repositorio importado. Reiniciando Transcord…");
+            setMessage(t("Repository imported. Restarting Transcord…"));
             await app.relaunch();
         } catch {
-            setMessage("No se pudo importar el repositorio.");
+            setMessage(t("Could not import the repository."));
         } finally {
             setBusy(false);
         }
@@ -69,12 +71,12 @@ function RepositoryForm() {
 
     async function restoreBundled() {
         setBusy(true);
-        setMessage("Restaurando los plugins integrados…");
+        setMessage(t("Restoring bundled plugins…"));
         try {
             await pluginRepository.clear();
             await app.relaunch();
         } catch {
-            setMessage("No se pudieron restaurar los plugins integrados.");
+            setMessage(t("Could not restore bundled plugins."));
         } finally {
             setBusy(false);
         }
@@ -89,10 +91,10 @@ function RepositoryForm() {
                 }}
                 style={{ display: "grid", gap: 8 }}
             >
-                <Heading tag="h4">Repositorio de plugins</Heading>
-                <Paragraph>Pega la URL de un repositorio público con plugins compilados para Transcord.</Paragraph>
+                <Heading tag="h4">{t("Plugin repository")}</Heading>
+                <Paragraph>{t("Paste the URL of a public GitHub repository with plugins built for Transcord.")}</Paragraph>
                 <TextInput
-                    aria-label="URL del repositorio de GitHub"
+                    aria-label={t("GitHub repository URL")}
                     placeholder="https://github.com/usuario/plugins"
                     value={url}
                     onChange={setUrl}
@@ -105,11 +107,11 @@ function RepositoryForm() {
                 )}
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                     <Button type="submit" disabled={busy || !url.trim()}>
-                        {current?.url === url.trim() ? "Buscar cambios" : "Importar desde GitHub"}
+                        {current?.url === url.trim() ? t("Check for updates") : t("Import from GitHub")}
                     </Button>
                     {current && (
                         <Button variant="secondary" type="button" onClick={restoreBundled} disabled={busy}>
-                            Restaurar plugins integrados
+                            {t("Restore bundled plugins")}
                         </Button>
                     )}
                 </div>

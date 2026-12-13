@@ -60,6 +60,7 @@ export interface Settings {
 }
 
 export interface State {
+    discordLocale?: string;
     dictation?: DictationPreferences;
     macDictationShortcutMigrated?: boolean;
     maximized?: boolean;

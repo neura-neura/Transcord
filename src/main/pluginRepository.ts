@@ -11,8 +11,13 @@ import { join } from "path";
 
 import { BrowserWindow, dialog } from "electron";
 import type { PluginRepositoryResult, PluginRepositorySelection } from "shared/pluginRepository";
+import { transcordText } from "shared/transcordText";
 
 import { DATA_DIR } from "./constants";
+import { State } from "./settings";
+
+const t = (text: string, values?: Record<string, string | number>) =>
+    transcordText(State.store.discordLocale, text, values);
 
 const directory = join(DATA_DIR, "plugin-repository");
 const selectionFile = join(directory, "selection.json");
@@ -57,11 +62,11 @@ export function readPluginRepository(bundled: string): (Selection & { path: stri
 
 function validateManifest(manifest: Manifest, bundled: string) {
     if (manifest?.format !== 1 || !manifest.native || !manifest.files) {
-        throw new Error("El repositorio necesita un paquete transcord-plugins.json en el formato 1.");
+        throw new Error(t("The repository needs a format 1 transcord-plugins.json manifest."));
     }
     for (const name of nativeFiles) {
         if (manifest.native[name] !== sha256(readFileSync(join(bundled, name)))) {
-            throw new Error("Esta compilación de plugins requiere otra versión del Vencord integrado en Transcord.");
+            throw new Error(t("This plugin build requires a different version of Vencord."));
         }
     }
     if (
@@ -69,7 +74,7 @@ function validateManifest(manifest: Manifest, bundled: string) {
             name => typeof manifest.files[name] !== "string" || !/^[a-f0-9]{64}$/.test(manifest.files[name])
         )
     ) {
-        throw new Error("El manifiesto debe incluir los SHA-256 del JavaScript y CSS compilados.");
+        throw new Error(t("The manifest must include SHA-256 checksums for the compiled JavaScript and CSS."));
     }
 }
 
@@ -79,14 +84,15 @@ async function readGitHub(url: string, accept: string) {
         redirect: "error",
         signal: AbortSignal.timeout(20_000)
     });
-    if (response.status === 404) throw new Error("GitHub no encontró el archivo en un repositorio público.");
-    if (!response.ok || !response.body) throw new Error(`GitHub respondió con el código ${response.status}.`);
+    if (response.status === 404) throw new Error(t("GitHub could not find the file in a public repository."));
+    if (!response.ok || !response.body)
+        throw new Error(t("GitHub returned status {status}.", { status: response.status }));
 
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of response.body as AsyncIterable<Uint8Array>) {
         size += chunk.byteLength;
-        if (size > maxFileBytes) throw new Error("El archivo supera el límite de 4 MB.");
+        if (size > maxFileBytes) throw new Error(t("The file exceeds the 4 MB limit."));
         chunks.push(Buffer.from(chunk));
     }
     return Buffer.concat(chunks, size);
@@ -104,10 +110,10 @@ export async function importPluginRepository(
     if (!match || !repo || repo === "." || repo === "..") {
         return {
             status: "error",
-            message: "Usa la URL del repositorio, por ejemplo https://github.com/usuario/plugins."
+            message: t("Enter the repository URL, for example https://github.com/user/plugins.")
         };
     }
-    if (importing) return { status: "error", message: "Ya hay una importación en curso." };
+    if (importing) return { status: "error", message: t("An import is already in progress.") };
 
     importing = true;
     try {
@@ -120,7 +126,7 @@ export async function importPluginRepository(
         // GitHub advertises HEAD in the first ref of the Git v0 response.
         const [, commit] =
             /^001e# service=git-upload-pack\n0000[\da-f]{4}([a-f0-9]{40}) HEAD\0/.exec(refs.toString()) ?? [];
-        if (!commit) throw new Error("GitHub no devolvió un commit válido.");
+        if (!commit) throw new Error(t("GitHub did not return a valid commit."));
 
         const raw = (file: string) =>
             readGitHub(`https://raw.githubusercontent.com/${owner}/${repo}/${commit}/${file}`, "*/*");
@@ -129,17 +135,25 @@ export async function importPluginRepository(
             manifest = JSON.parse((await raw(manifestFile)).toString());
         } catch (error) {
             throw new Error(
-                `No se pudo leer ${manifestFile} del repositorio. ${error instanceof Error ? error.message : ""}`
+                t("Could not read {file} from the repository.", { file: manifestFile }) +
+                    (error instanceof Error && !(error instanceof SyntaxError) ? " " + error.message : "")
             );
         }
         validateManifest(manifest, bundled);
 
         const { response } = await dialog.showMessageBox(win, {
             type: "warning",
-            title: "Importar plugins de GitHub",
-            message: "¿Cargar los plugins de este repositorio?",
-            detail: `${url}\nCommit ${commit.slice(0, 12)}\n\nEl contenido ejecutará código dentro de Transcord después de reiniciar. Importa solo repositorios en los que confíes.`,
-            buttons: ["Cancelar", "Importar"],
+            title: t("Import plugins from GitHub"),
+            message: t("Load plugins from this repository?"),
+            detail: [
+                url,
+                t("Commit {commit}", { commit: commit.slice(0, 12) }),
+                "",
+                t(
+                    "This repository will run code inside Transcord after restarting. Import only repositories you trust."
+                )
+            ].join("\n"),
+            buttons: [t("Cancel"), t("Import")],
             defaultId: 0,
             cancelId: 0,
             noLink: true
@@ -150,7 +164,7 @@ export async function importPluginRepository(
             rendererFiles.map(async name => {
                 const bytes = await raw(`bundle/${name}`);
                 if (sha256(bytes) !== manifest.files[name])
-                    throw new Error(`La suma de verificación no coincide para ${name}.`);
+                    throw new Error(t("The checksum does not match for {file}.", { file: name }));
                 return { name, bytes };
             })
         );
@@ -168,7 +182,11 @@ export async function importPluginRepository(
         await rename(selectionFile + ".tmp", selectionFile);
         return { status: "ok", repository: { url, commit } };
     } catch (error) {
-        return { status: "error", message: error instanceof Error ? error.message : "Falló la importación." };
+        return {
+            status: "error",
+            message:
+                error instanceof Error && error.name === "Error" ? error.message : t("Could not import the repository.")
+        };
     } finally {
         importing = false;
     }

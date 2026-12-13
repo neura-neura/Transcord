@@ -10,6 +10,7 @@ import { join } from "path";
 import { app } from "electron";
 import { BrowserWindow } from "electron/main";
 import { SplashProps } from "shared/browserWinProperties";
+import { transcordText } from "shared/transcordText";
 
 import { autoStart } from "./autoStart";
 import { DATA_DIR } from "./constants";
@@ -38,7 +39,23 @@ export function createFirstLaunchTour() {
 
     makeLinksOpenExternally(win);
 
-    loadView(win, "first-launch.html");
+    const locale = State.store.discordLocale ?? "en";
+    const shortcut = process.platform === "darwin" ? "Command + Shift + 9" : "Ctrl + Shift + F9";
+    const strings = [
+        "Open a chat and press {shortcut} to dictate. Transcord sends each phrase after a pause, even when minimized. Press the shortcut again to stop.",
+        "Discord Branch",
+        "Start with System",
+        "Automatically open Transcord when your computer starts",
+        "Rich Presence",
+        "Show game activity on Discord",
+        "Import Settings",
+        "Import settings from an existing Vencord installation",
+        "Minimize to Tray",
+        "Minimize to the tray when closing the window",
+        "Quit",
+        "Continue"
+    ].map(text => transcordText(locale, text, { shortcut }));
+    void loadView(win, "first-launch.html", new URLSearchParams({ locale, strings: JSON.stringify(strings) }));
     win.webContents.addListener("console-message", (_e, _l, msg) => {
         if (msg === "cancel") return app.exit();
 

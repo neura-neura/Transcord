@@ -27,6 +27,7 @@ import {
     PAUSES,
     supportsDictationLanguage
 } from "shared/dictation";
+import { transcordText } from "shared/transcordText";
 
 import { DATA_DIR } from "./constants";
 import { initDictationHud, refreshDictationHud, setDictationHud } from "./dictationHud";
@@ -454,7 +455,11 @@ function modelIssues(hex: PromiseSettledResult<unknown>, ollama: PromiseSettledR
             ? undefined
             : result.reason instanceof ModelStorageError
               ? result.reason.message
-              : "No se pudo consultar el motor de " + engine + ". Pulsa Actualizar para reintentar.";
+              : transcordText(
+                    State.store.discordLocale,
+                    "Could not reach the {engine} runtime. Select Refresh to try again.",
+                    { engine }
+                );
     return { hex: issue(hex, "Hex"), ollama: issue(ollama, "Ollama") };
 }
 

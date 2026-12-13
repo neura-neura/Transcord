@@ -21,8 +21,10 @@ $patches = @(
     (Join-Path $root "vendor/vencord/github-author.patch")
 )
 if ($PluginRepository) {
-    $translatePatch = Join-Path $PluginRepository "patches/translate.patch"
-    if (Test-Path -LiteralPath $translatePatch) { $patches += $translatePatch }
+    foreach ($name in @("translate.patch", "translate-localization.patch")) {
+        $translatePatch = Join-Path $PluginRepository "patches/$name"
+        if (Test-Path -LiteralPath $translatePatch) { $patches += $translatePatch }
+    }
 }
 
 New-Item -ItemType Directory -Force $workspace, $runtime | Out-Null
@@ -62,6 +64,7 @@ try {
             Copy-Item -Destination $userPlugins -Recurse -Force
     }
     Copy-Item -LiteralPath (Join-Path $root "vendor/vencord/RepositoryImport.tsx") -Destination "src/components/settings/tabs/plugins" -Force
+    Copy-Item -LiteralPath (Join-Path $root "vendor/vencord/TranscordLocalization.ts") -Destination "src/utils" -Force
 
     npx.cmd --yes pnpm@12.15.0 install --frozen-lockfile
     if ($LASTEXITCODE -ne 0) { throw "Could not install Vencord dependencies." }

@@ -1,0 +1,31 @@
+name: Build macOS release installer
+
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    macos-arm64:
+        runs-on: macos-15
+        timeout-minutes: 25
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24
+            - name: Build and verify Apple Silicon installer
+              run: |
+                  bash scripts/build-transcord-macos.sh
+                  npx --yes pnpm@12.16.1 testTypes
+                  hdiutil verify dist/transcord/Transcord-macOS-arm64.dmg
+                  shasum -a 256 dist/transcord/Transcord-macOS-arm64.dmg
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+              with:
+                  name: Transcord-macOS-arm64
+                  path: dist/transcord/Transcord-macOS-arm64.dmg
+                  if-no-files-found: error
+                  compression-level: 0

@@ -19,9 +19,9 @@ Open the [latest release](https://github.com/neura-neura/Transcord/releases/late
 | Windows x64 | `Transcord-Setup-…-x64.exe` | Run the unsigned installer and open Transcord. |
 | Apple Silicon Mac, macOS 15 or later | `Transcord-macOS-arm64.dmg` | Open the DMG, drag Transcord into **Applications**, and launch it there. For the ad-hoc signed build, see [macOS first-launch instructions](TRANSCORD.md#macos). |
 
-When the first-run screen appears, leave **Discord Branch** on **stable**. If you’re starting fresh, leave **Import Settings** unchecked. **Start with System**, **Rich Presence**, and **Minimise to Tray** are personal preferences. Click **Submit**, then sign in to Discord as usual.
+When the first-run screen appears, leave **Discord Branch** on **stable**. If you’re starting fresh, leave **Import Settings** unchecked. **Start with System**, **Rich Presence**, and **Minimize to Tray** are personal preferences. Click **Continue**, then sign in to Discord as usual.
 
-<img src="docs/screenshots/setup-first-launch.png" alt="First-run screen with stable selected and the Submit button in the lower-right corner" width="520">
+<img src="docs/screenshots/setup-first-launch.png" alt="First-run screen with stable selected and the Continue button in the lower-right corner" width="520">
 
 ## 2. Set up your microphone and try dictation
 
@@ -47,17 +47,17 @@ Want to follow the transcript while using another app? Turn on the **Floating wi
 ## 4. Import the plugin repository
 
 1. Open **User Settings → Vencord Settings → Plugins**.
-2. Find **Repositorio de plugins** and paste this URL into the repository field.
+2. Find **Plugin repository** and paste this URL into the repository field.
 
    ```text
    https://github.com/neura-neura/transcord-plugins
    ```
 
-3. Click **Importar desde GitHub**. Check the repository address in the confirmation, then click **Importar**. Transcord restarts to load the selected commit.
+3. Click **Import from GitHub**. Check the repository address in the confirmation, then click **Import**. Transcord restarts to load the selected commit.
 
-![Plugins tab showing the Transcord repository URL and the Importar desde GitHub button](docs/screenshots/setup-import-plugins.png)
+![Plugins tab showing the Transcord repository URL and the Import from GitHub button](docs/screenshots/setup-import-plugins.png)
 
-The plugin screenshots use example data. Spanish labels are shown as they appear in the current importer.
+The plugin screenshots use example data. Transcord settings and these two plugins follow your Discord language. English, Spanish, and Chinese are available, with English used for other languages. Before Discord's language is available, the first-run screen uses English.
 
 ## 5. Enable and configure the plugins
 
@@ -68,7 +68,7 @@ After the restart, return to **Plugins**. Search for **TaskbarPresence** or **Tr
 - **TaskbarPresence** has separate switches for the voice indicator and message alerts. On Windows, voice status appears on the taskbar and message alerts blink the tray icon beside the clock, sometimes under the hidden-icons arrow. On macOS, voice status appears in the Dock and menu bar, and message alerts can flash the menu bar icon and bounce the Dock icon.
 - **Translate** appears under the same name as Vencord’s bundled plugin. After import, look for **Transcord fork by @neura-neura** in its description. Open the Translate control beside the message box, choose **Ollama (local)** and a model, and turn on **Automatically translate incoming messages** if you’d like translations below new messages in the open chat. The switch starts off. The selected provider processes the text of eligible messages.
 
-To update an imported bundle, click **Buscar cambios** and confirm. **Restaurar plugins integrados** returns to the built-in plugin list.
+To update an imported bundle, click **Check for updates** and confirm. **Restore bundled plugins** returns to the built-in plugin list.
 
 ## Build and learn more
 

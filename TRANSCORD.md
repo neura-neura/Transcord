@@ -39,9 +39,9 @@ The voice indicator appears on the Windows taskbar or on the macOS Dock icon and
 
 ## Plugin repositories
 
-Open **User Settings → Vencord → Plugins**. Under **Repositorio de plugins**, paste the URL of a public GitHub plugin repository and select **Importar desde GitHub**. Transcord checks the package against its bundled Vencord build, saves the confirmed commit, and loads it after restarting.
+Open **User Settings → Vencord → Plugins**. Under **Plugin repository**, paste the URL of a public GitHub plugin repository and select **Import from GitHub**. Transcord checks the package against its bundled Vencord build, saves the confirmed commit, and loads it after restarting.
 
-The [Transcord plugin repository](https://github.com/neura-neura/transcord-plugins) adds TaskbarPresence and loads the Translate fork under the official Translate entry, using the same plugin settings. Select **Buscar cambios** to import a newer commit or **Restaurar plugins integrados** to return to the bundled plugin list. If the Plugins tab is unavailable, use **Repair Vencord** in the tray menu.
+The [Transcord plugin repository](https://github.com/neura-neura/transcord-plugins) adds TaskbarPresence and loads the Translate fork under the official Translate entry, using the same plugin settings. Select **Check for updates** to import a newer commit or **Restore bundled plugins** to return to the bundled plugin list. If the Plugins tab is unavailable, use **Repair Vencord** in the tray menu.
 
 To prepare a plugin repository, put Vencord plugin sources in `plugins/` and run the following command from a Transcord checkout.
 
