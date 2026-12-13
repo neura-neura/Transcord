@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { onceReady } from "@vencord/types/webpack";
+import { filters, waitFor } from "@vencord/types/webpack";
 import { LocaleStore, useEffect, useState } from "@vencord/types/webpack/common";
 import { transcordText } from "shared/transcordText";
 
@@ -12,11 +12,11 @@ export function currentLocale() {
     }
 }
 
-void onceReady.then(() => {
+waitFor(filters.byStoreName("LocaleStore"), (store: typeof LocaleStore) => {
     const sync = () => {
-        if (LocaleStore?.locale) void VesktopNative.localization.setDiscordLocale(LocaleStore.locale);
+        if (store.locale) void VesktopNative.localization.setDiscordLocale(store.locale);
     };
-    LocaleStore?.addChangeListener(sync);
+    store.addChangeListener(sync);
     sync();
 });
 

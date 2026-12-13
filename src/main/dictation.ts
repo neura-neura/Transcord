@@ -454,7 +454,7 @@ function modelIssues(hex: PromiseSettledResult<unknown>, ollama: PromiseSettledR
         result.status === "fulfilled"
             ? undefined
             : result.reason instanceof ModelStorageError
-              ? result.reason.message
+              ? transcordText(State.store.discordLocale, result.reason.message)
               : transcordText(
                     State.store.discordLocale,
                     "Could not reach the {engine} runtime. Select Refresh to try again.",

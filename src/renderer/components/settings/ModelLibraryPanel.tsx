@@ -46,7 +46,7 @@ export default function ModelLibraryPanel() {
 
     useEffect(() => {
         void refresh();
-        return VesktopNative.dictation.onModelProgress(setMessage);
+        return VesktopNative.dictation.onModelProgress(text => setMessage(ui(text)));
     }, []);
 
     async function action(operation: ModelOperation) {
@@ -61,7 +61,7 @@ export default function ModelLibraryPanel() {
                 setOutput(reply.result ?? "");
                 setMessage(ui("Traducción de prueba lista."));
             } else {
-                setMessage(reply.result ?? "Listo.");
+                setMessage(ui(reply.result ?? "Listo."));
             }
             await refresh();
         } catch {

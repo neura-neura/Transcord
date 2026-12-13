@@ -459,7 +459,7 @@ async function openMicrophone(session: Capture) {
         const storageMessage =
             error instanceof Error ? error.message.match(/Carpeta de modelos de Hex: [^\r\n]+/)?.[0] : undefined;
         const detail =
-            storageMessage ??
+            (storageMessage ? ui(storageMessage) : undefined) ??
             (error instanceof DOMException && error.name === "OverconstrainedError"
                 ? ui("No se encontró el micrófono seleccionado en Discord.")
                 : undefined) ??

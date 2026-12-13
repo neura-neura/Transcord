@@ -58,8 +58,8 @@ export default function HexSettingsPanel() {
             const error = await VesktopNative.dictation.saveHexSetting(selected.key, parsed);
             setMessage(error ? ui(error) : ui("Ajuste de Hex guardado."));
             if (!error) await reload();
-        } catch (error) {
-            setMessage((error as Error).message);
+        } catch {
+            setMessage(ui("Hex no pudo guardar el ajuste."));
         } finally {
             setSaving(false);
         }
