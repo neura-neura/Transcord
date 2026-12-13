@@ -32,9 +32,11 @@ export function transcordText(locale: string | undefined, text: string, values?:
                 suffix
             );
         }
-        const progress = /^(Descargando Ollama|Descargando capa) · (\d+) %$/.exec(key);
+        const progress = /^(Descargando(?: Ollama| capa)?) · (\d+) %$/.exec(key);
         if (progress)
             return prefix + transcordText(lang, progress[1] + " · {percent} %", { percent: progress[2] }) + suffix;
+        const hexStatus = /^Hex respondió (\d+)$/.exec(key);
+        if (hexStatus) return prefix + transcordText(lang, "Hex respondió {status}", { status: hexStatus[1] }) + suffix;
         const space = /^No hay espacio para el modelo\. Libera al menos (\d+) MB para esta operación\.$/.exec(key);
         if (space)
             return (

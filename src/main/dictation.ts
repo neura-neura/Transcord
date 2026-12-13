@@ -417,10 +417,13 @@ handle(IpcDictation.SavePreferences, async (event, next: DictationPreferences) =
         }
         const model = catalog.find(item => item.id === next.hexModel);
         if (!model || !supportsDictationLanguage(model, next.source)) {
-            return (
-                "El modelo de dictado no admite " +
-                LANGUAGES[next.source].label +
-                ". Elige un modelo compatible o Automático."
+            const locale = State.store.discordLocale;
+            return transcordText(
+                locale,
+                "El modelo de dictado no admite {language}. Elige un modelo compatible o Automático.",
+                {
+                    language: transcordText(locale, LANGUAGES[next.source].label)
+                }
             );
         }
         if (status.phase !== "idle" && status.phase !== "error") return "Detén el dictado para cambiar los ajustes.";

@@ -248,7 +248,7 @@ export default function DictationSettings() {
                             {readyModels.map(model => (
                                 <li key={model.id}>
                                     {model.name}
-                                    {model.owned ? "" : model.detected ? " · Detectado" : " · En caché"}
+                                    {!model.owned && ` · ${ui(model.detected ? "Detectado" : "En caché")}`}
                                 </li>
                             ))}
                         </ul>
@@ -325,7 +325,7 @@ export default function DictationSettings() {
                             <optgroup label={ui("Detectados en Ollama")}>
                                 {detectedOllama.map(model => (
                                     <option key={model} value={model}>
-                                        {model} · Detectado
+                                        {model} · {ui("Detectado")}
                                     </option>
                                 ))}
                             </optgroup>
